@@ -446,6 +446,26 @@ table.cmp td.sub small{ display:block; font-weight:400; color:var(--bone-dim); f
 .cmp-sel{ background:var(--card-alt); color:var(--bone); border:1px solid var(--line); padding:8px; font-size:13px; }
 .chip{ display:inline-block; font-size:11.5px; padding:3px 8px; margin:2px 3px 2px 0; border:1px solid var(--line); border-radius:2px; }
 .chip.both{ border-color:var(--gold); color:var(--gold-bright); }
+/* ===== Foco x Arquivo ===== */
+#trackSwitcher button.arq{ display:none; opacity:.75; }
+body.show-arq #trackSwitcher button.arq, #trackSwitcher button.arq.active{ display:inline-block; }
+#arqToggle{ color:var(--bone-dim) !important; border-left:1px solid var(--line) !important; }
+body.show-arq #arqToggle{ color:var(--gold-bright) !important; }
+.atk .atk-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.atk h3{ font-family:'Inter',sans-serif; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold-bright); margin:14px 0 6px; }
+.atk .bar{ display:flex; align-items:center; gap:8px; font-size:12.5px; margin:3px 0; }
+.atk .bar .n{ min-width:170px; } .atk .bar .t{ flex:1; height:8px; background:rgba(255,255,255,.07); border-radius:4px; overflow:hidden; }
+.atk .bar .t i{ display:block; height:100%; background:var(--gold); }
+.atk .bar .q{ min-width:52px; text-align:right; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--bone-dim); }
+.atk table{ width:100%; border-collapse:collapse; font-size:12px; }
+.atk th, .atk td{ border-bottom:1px solid rgba(255,255,255,.07); padding:5px 6px; text-align:center; }
+.atk th:first-child, .atk td:first-child{ text-align:left; }
+.atk td.me{ background:rgba(255,255,255,.04); font-weight:700; }
+.atk .fase{ border-left:3px solid var(--gold); padding:6px 10px; margin:6px 0; background:rgba(255,255,255,.03); font-size:12.5px; line-height:1.5; }
+.atk .fase.now{ border-left-color:#3fb950; background:rgba(63,185,80,.08); }
+.atk .tag{ display:inline-block; font-size:10.5px; padding:1px 7px; border-radius:9px; border:1px solid var(--line); margin-left:6px; }
+.atk .tag.red{ border-color:#E5484D; color:#FF8A8E; } .atk .tag.ok{ border-color:#3fb950; color:#7ee39a; } .atk .tag.mid{ border-color:#d9a441; color:#f2c76b; }
+@media (max-width:600px){ .atk .bar .n{ min-width:120px; font-size:11.5px; } }
 </style>
 <!-- Firebase (sincronização entre aparelhos) — carrega da internet; se estiver offline, o site
      continua funcionando 100% normalmente, só sem sincronizar até a conexão voltar. -->
@@ -457,16 +477,19 @@ table.cmp td.sub small{ display:block; font-weight:400; color:var(--bone-dim); f
 
 <div class="topbar"><div class="brand"><span class="skull">☠</span> CENTRAL<b>TÁTICA</b></div>
 <nav class="tabs" id="trackSwitcher">
-  <button data-track="PPPE" title="Polícia Penal de PE — CEBRASPE · 700 vagas · Edital publicado · prova 21/03/2027">PPPE</button>
-  <button data-track="PMAL" title="Polícia Militar de AL (Soldado) — CEBRASPE · Concurso retomado — prova em 17/01/2027">PMAL</button>
-  <button data-track="PCPE" title="Polícia Civil de PE (Agente/Escrivão/Delegado) — CEBRASPE · Edital publicado em 02/10/2026 · Prova prevista para 07/03/2027">PCPE</button>
-  <button data-track="PMPE" title="Polícia Militar de PE (Soldado/Oficial) — Instituto AOCP · Edital publicado em 29/09/2026 · Prova em 21/02/2027">PMPE</button>
-  <button data-track="GCMNF" title="Guarda Municipal de Nísia Floresta/RN — IDIB · Prova em 06/12/2026">GCM-Nísia Floresta</button>
-  <button data-track="GCMNT" title="Guarda Civil Municipal de Natal/RN — sem edital ainda · conteúdo do curso CTCom">GCM-Natal</button>
-  <button data-track="GCMTG" title="Guarda Municipal de Tangará/RN — COMPERVE/UFRN · Prova em 29/11/2026">GCM-Tangará</button>
-  <button data-track="ATGB" title="Agente de Trânsito de Guarabira/PB — CPCON/UEPB · Prova em 18/10/2026">AT-Guarabira</button>
-  <button data-track="PRF" title="Polícia Rodoviária Federal — edital ainda não publicado (CEBRASPE provável)">PRF</button>
-  <button data-track="PF" title="Polícia Federal — Agente/Escrivão · CEBRASPE · novo edital esperado para 2027">PF 🎯</button>
+  <button data-track="PCPE" title="Polícia Civil de PE (Agente) · Cebraspe · 1.200 vagas · prova 07/03/2027">PCPE</button>
+  <button data-track="PPPE" title="Polícia Penal de PE · Cebraspe · 700 vagas · prova 21/03/2027">PPPE</button>
+  <button data-track="PCTO" title="Polícia Civil do Tocantins (Oficial Investigador) · Cebraspe · 323 vagas · edital em preparação">PCTO</button>
+  <button data-track="PCMG" title="Polícia Civil de MG (Investigador) · até 3 mil vagas anunciadas · banca a definir">PCMG</button>
+  <button type="button" id="arqToggle" title="Concursos já feitos ou fora do foco (em stand-by)">📦 Arquivo</button>
+  <button class="arq" data-track="PMPE" title="Arquivado · Polícia Militar de PE · AOCP · prova 21/02/2027">PMPE</button>
+  <button class="arq" data-track="PMAL" title="Arquivado · Polícia Militar de AL · Cebraspe · prova 17/01/2027">PMAL</button>
+  <button class="arq" data-track="PF" title="Arquivado · Polícia Federal · objetivo de longo prazo">PF 🎯</button>
+  <button class="arq" data-track="PRF" title="Arquivado · Polícia Rodoviária Federal · sem edital">PRF</button>
+  <button class="arq" data-track="GCMNF" title="Arquivado · GCM Nísia Floresta · prova feita em 06/12/2026">GCM-Nísia</button>
+  <button class="arq" data-track="GCMNT" title="Arquivado · GCM Natal · sem edital">GCM-Natal</button>
+  <button class="arq" data-track="GCMTG" title="Arquivado · GCM Tangará · prova feita em 29/11/2026">GCM-Tangará</button>
+  <button class="arq" data-track="ATGB" title="Arquivado · Agente de Trânsito de Guarabira · prova feita em 18/10/2026">AT-Guarabira</button>
 </nav>
 </div>
 <header class="masthead hero" id="hero">
@@ -1403,7 +1426,13 @@ const EDITAL_GCM = [
 ];
 
 // Mapeia, por trilha, quais "subject" do banco de questões aparecem no painel de Questões/Estatísticas
+
+// ===== Trilhas novas (foco dez/2026): PCMG pelo edital 04/2024 e PCTO estimado até o edital =====
+const EDITAL_PCMG = [{"materia": "Aviso · base: Edital nº 04/2024 (FGV) de Investigador", "hasQuiz": false, "topicos": ["⏳ Edital novo ainda NÃO publicado. Governo anunciou até 3.000 vagas (documento interno fala em 2.403 para Investigador). Banca a definir.", "Referência até o edital: Investigador de Polícia I 2024 (FGV) · 70 questões A a E, 1 ponto cada · mínimo 35 pontos · sem redação · 165 vagas, 47.081 inscritos (285 por vaga) · corte da ampla 54 pontos.", "Módulo I (30): Português 10 · Raciocínio Lógico 6 · Informática 8 · Lei Orgânica da PCMG 6. Módulo II (40): Administrativo 6 · Constitucional 6 · Penal 5 · Processo Penal 5 · Legislação Extravagante 4 · Direitos Humanos 4 · Medicina Legal 5 · Criminologia 5.", "Etapas em 2024: objetiva → exames biomédicos e biofísicos (TAF) → avaliação psicológica → títulos (classificatória) → investigação social.", "⚠️ Medicina Legal, Criminologia e Lei Orgânica da PCMG ainda têm pouca ou nenhuma questão no site: estude pela lei seca e pelo material até entrarem questões."]}, {"materia": "Língua Portuguesa (10)", "hasQuiz": true, "topicos": ["01 Compreensão e interpretação de textos.", "02 Tipologia e gêneros textuais.", "03 Semântica: sinonímia, antonímia, polissemia, sentido denotativo e conotativo.", "04 Ortografia e acentuação.", "05 Morfologia: classes de palavras e emprego.", "06 Sintaxe: termos da oração, coordenação e subordinação.", "07 Concordância, regência e crase.", "08 Pontuação.", "09 Colocação pronominal.", "10 Redação oficial: ofício, memorando, requerimento, relatório e parecer."], "quizSubject": "Língua Portuguesa", "quizSubjects": ["Língua Portuguesa"]}, {"materia": "Raciocínio Lógico-Matemático (6)", "hasQuiz": true, "topicos": ["01 Lógica: proposições, conectivos, equivalências, quantificadores e predicados.", "02 Conjuntos e operações.", "03 Aritmética: razão, proporção, porcentagem e regra de três.", "04 Geometria básica e plano cartesiano.", "05 Noções de estatística: média, moda, mediana e gráficos."], "quizSubject": "Raciocínio Lógico-Matemático", "quizSubjects": ["Raciocínio Lógico-Matemático"]}, {"materia": "Informática Básica (8)", "hasQuiz": true, "topicos": ["01 Equipamentos e sistemas operacionais Windows 10 e Linux.", "02 Arquivos e pastas.", "03 Redes, internet e intranet; navegadores.", "04 Correio eletrônico.", "05 Editores de texto e planilhas.", "06 Segurança da informação: vírus, malware, backup.", "07 Certificação digital e software livre."], "quizSubject": "Informática (Guarda Municipal)", "quizSubjects": ["Informática (Guarda Municipal)", "TI e Segurança Cibernética"]}, {"materia": "Lei Orgânica da PCMG (6)", "hasQuiz": false, "topicos": ["01 Lei Estadual nº 5.406/1969: Livro V (Estatuto do servidor policial) e Título XVII (Regime Disciplinar).", "01.1 Transgressões disciplinares e penalidades.", "01.2 Competência para impor penalidades; prisão administrativa e suspensão preventiva.", "01.3 Procedimento administrativo: sindicância e comissões processantes permanentes.", "01.4 Atos e termos processuais; abandono de cargo; revisão do processo administrativo.", "02 Lei Complementar Estadual nº 129/2013 (Lei Orgânica da PCMG): disposições gerais, organização, estatuto dos policiais civis, carreiras e anexos."]}, {"materia": "Noções de Direito Administrativo (6)", "hasQuiz": true, "topicos": ["01 Administração Pública: princípios e organização.", "02 Agentes públicos.", "03 Poderes administrativos.", "04 Atos e fatos administrativos.", "05 Serviços públicos.", "06 Responsabilidade civil do Estado.", "07 Regime jurídico-administrativo; improbidade administrativa."], "quizSubject": "Direito Administrativo", "quizSubjects": ["Direito Administrativo"]}, {"materia": "Noções de Direito Constitucional (6)", "hasQuiz": true, "topicos": ["01 Conceito e classificação das constituições.", "02 Princípios fundamentais.", "03 Direitos e garantias fundamentais.", "04 Organização do Estado.", "05 Funções essenciais à Justiça.", "06 Defesa do Estado e das instituições democráticas; segurança pública (art. 144)."], "quizSubject": "Direito Constitucional", "quizSubjects": ["Direito Constitucional"]}, {"materia": "Noções de Direito Penal (5)", "hasQuiz": true, "topicos": ["01 Princípios penais constitucionais.", "02 Conceito de crime e teoria do crime.", "03 Concurso de pessoas.", "04 Ação penal.", "05 Crimes contra a pessoa.", "06 Crimes contra o patrimônio.", "07 Crimes contra a dignidade sexual.", "08 Crimes contra a Administração Pública."], "quizSubject": "Direito Penal", "quizSubjects": ["Direito Penal"]}, {"materia": "Noções de Direito Processual Penal (5)", "hasQuiz": true, "topicos": ["01 Direitos e garantias processuais.", "02 Inquérito policial (arts. 4º a 23 do CPP).", "03 Ação penal (arts. 24 a 62 do CPP).", "04 Prisão cautelar: flagrante, preventiva e temporária; liberdade provisória.", "05 Prova penal.", "06 Cadeia de custódia."], "quizSubject": "Direito Processual Penal", "quizSubjects": ["Direito Processual Penal"]}, {"materia": "Legislação Penal e Processual Extravagante (4)", "hasQuiz": true, "topicos": ["01 Lei 7.210/1984 (Execução Penal).", "02 Lei 8.072/1990 (Crimes Hediondos).", "03 Lei 9.296/1996 (Interceptação Telefônica).", "04 Lei 10.826/2003 (Estatuto do Desarmamento).", "05 Lei 11.340/2006 (Maria da Penha).", "06 Lei 11.343/2006 (Drogas).", "07 Lei 12.850/2013 (Organização Criminosa).", "08 Lei 13.869/2019 (Abuso de Autoridade).", "09 Lei 13.964/2019 (Pacote Anticrime)."], "quizSubject": "Legislação Penal Especial — PF", "quizSubjects": ["Legislação Penal Especial — PF", "Legislação Extravagante — Grupos Vulneráveis", "Lei de Execução Penal (LEP) — PPRN"]}, {"materia": "Noções de Direitos Humanos (4)", "hasQuiz": true, "topicos": ["01 Teoria geral dos direitos humanos.", "02 Sistema global (ONU) e sistema interamericano.", "03 A Constituição de 1988 e os tratados de direitos humanos.", "04 Democracia e cidadania; grupos vulneráveis.", "05 Política Nacional de Direitos Humanos e segurança pública."], "quizSubject": "Direitos Humanos", "quizSubjects": ["Direitos Humanos"]}, {"materia": "Noções de Medicina Legal (5)", "hasQuiz": true, "topicos": ["01 Perícias e peritos; documentos médico-legais; quesitos oficiais.", "02 Antropologia médico-legal: identidade e identificação.", "03 Traumatologia: lesões corporais; energias mecânica, química, física e biodinâmica.", "04 Tanatologia: fenômenos cadavéricos, necropsia, exumação, causa da morte.", "05 Sexologia médico-legal; gravidez, parto e aborto.", "06 Psicopatologia médico-legal: imputabilidade, capacidade civil, simulação, toxicofilias."], "quizSubject": "Medicina Legal", "quizSubjects": ["Medicina Legal"]}, {"materia": "Noções de Criminologia (5)", "hasQuiz": false, "topicos": ["01 Criminologia como ciência empírica e interdisciplinar: conceito, objeto, método e funções.", "02 Teoria estrutural-funcionalista do desvio e da anomia.", "03 Teoria das subculturas criminais.", "04 Do labeling approach à criminologia crítica.", "05 Sistema penal e reprodução da realidade social.", "06 Modelo consensual de justiça criminal.", "07 Criminologia do reconhecimento e dignidade da pessoa humana.", "08 Criminologia, policiamento e segurança pública no século XXI."]}];
+const EDITAL_PCTO = [{"materia": "Aviso · edital ainda não publicado (Cebraspe)", "hasQuiz": false, "topicos": ["⏳ Cebraspe contratado em 16/11/2026 (Contrato nº 2555/2026). 452 vagas imediatas: 323 Oficial Investigador (antigos Agente e Escrivão), 69 Delegado e 60 Perito Oficial. Sem cadastro de reserva.", "Formato previsto para Oficial Investigador: prova objetiva de 80 questões + redação; depois avaliação psicológica, exames médicos, TAF, investigação social e curso de formação.", "Último concurso: 2014, Fundação Aroeira (cortes de 75% para Agente e 77% para Escrivão). Não sirvam de régua: a banca e os cargos mudaram.", "Conteúdo abaixo é ESTIMATIVA pelo padrão Cebraspe de Oficial Investigador (núcleo igual ao da PCPE + legislação especial e direitos humanos). Ajuste quando o edital sair."]}, ...EDITAL_PCPE.filter(x => ['Noções de Direito Constitucional','Noções de Direito Administrativo','Noções de Direito Penal','Noções de Direito Processual Penal','Língua Portuguesa','Informática','Raciocínio Lógico'].includes(x.materia)), ...[{"materia": "Legislação Penal e Processual Especial (provável)", "hasQuiz": true, "topicos": ["01 Lei 8.072/1990 (Crimes Hediondos).", "02 Lei 11.343/2006 (Drogas).", "03 Lei 10.826/2003 (Estatuto do Desarmamento).", "04 Lei 11.340/2006 (Maria da Penha).", "05 Lei 12.850/2013 (Organização Criminosa).", "06 Lei 13.869/2019 (Abuso de Autoridade).", "07 Lei 9.455/1997 (Tortura).", "08 Lei 9.296/1996 (Interceptação Telefônica).", "09 Lei 8.069/1990 (ECA): crimes e ato infracional."], "quizSubject": "Legislação Penal Especial — PF", "quizSubjects": ["Legislação Penal Especial — PF", "Legislação Extravagante — Grupos Vulneráveis"]}, {"materia": "Direitos Humanos (provável)", "hasQuiz": true, "topicos": ["01 Teoria geral e gerações de direitos.", "02 Declaração Universal e Pacto de San José da Costa Rica.", "03 Direitos humanos na Constituição de 1988.", "04 Uso da força e segurança pública."], "quizSubject": "Direitos Humanos", "quizSubjects": ["Direitos Humanos"]}, {"materia": "Legislação do Tocantins (aguarda edital)", "hasQuiz": false, "topicos": ["01 Constituição do Estado do Tocantins: segurança pública.", "02 Lei Orgânica / Estatuto da Polícia Civil do Tocantins.", "03 Estatuto dos servidores do Tocantins."]}]];
 const TRACK_SUBJECTS = {
+  PCTO: ["Língua Portuguesa", "Direito Constitucional", "Direito Administrativo", "Direito Penal", "Direito Processual Penal", "Legislação Penal Especial — PF", "Legislação Extravagante — Grupos Vulneráveis", "Direitos Humanos", "Informática (Guarda Municipal)", "TI e Segurança Cibernética", "Raciocínio Lógico-Matemático", "Medicina Legal", "Ética no Serviço Público"],
+  PCMG: ["Língua Portuguesa", "Raciocínio Lógico-Matemático", "Informática (Guarda Municipal)", "TI e Segurança Cibernética", "Direito Administrativo", "Direito Constitucional", "Direito Penal", "Direito Processual Penal", "Legislação Penal Especial — PF", "Legislação Extravagante — Grupos Vulneráveis", "Lei de Execução Penal (LEP) — PPRN", "Direitos Humanos", "Medicina Legal"],
   PCAL: [
     "Estatuto da PC-AL",
     "TI e Segurança Cibernética",
@@ -1568,7 +1597,10 @@ const TRACK_SUBJECTS = {
   ]
 };
 
+const FOCUS_TRACKS = ['PCPE','PPPE','PCTO','PCMG'];
 const TRACK_LABELS = {
+  PCTO: { eyebrow: "Unidade de Estudos Táticos · Cebraspe contratado · edital em preparação", title: "Central Tática — Polícia Civil do Tocantins" },
+  PCMG: { eyebrow: "Unidade de Estudos Táticos · até 3 mil vagas anunciadas · banca a definir", title: "Central Tática — Polícia Civil de Minas Gerais" },
   PCAL: { eyebrow: "Unidade de Estudos Táticos · Concurso PC-AL", title: "Central Tática — Agente / Escrivão de Polícia" },
   PPRN: { eyebrow: "Unidade de Estudos Táticos · Concurso PPRN", title: "Central Tática — Polícia Penal do Rio Grande do Norte" },
   PPPE: { eyebrow: "Unidade de Estudos Táticos · Concurso PPPE", title: "Central Tática — Polícia Penal de Pernambuco" },
@@ -1590,6 +1622,8 @@ function currentEdital(){
   if(currentTrack === 'PPPE') return EDITAL_PPPE;
   if(currentTrack === 'PMAL') return EDITAL_PMAL;
   if(currentTrack === 'PCPE') return EDITAL_PCPE;
+  if(currentTrack === 'PCTO') return EDITAL_PCTO;
+  if(currentTrack === 'PCMG') return EDITAL_PCMG;
   if(currentTrack === 'PMPE') return EDITAL_PMPE;
   if(currentTrack === 'GCMNF') return EDITAL_GCMNF;
   if(currentTrack === 'GCMNT') return EDITAL_GCMNT;
@@ -1964,18 +1998,33 @@ function loadProgress(){
   }
   try{
     const rawTrack = localStorage.getItem(LS_TRACK_KEY);
-    currentTrack = ['PPPE','PMAL','GCMNF','GCMNT','GCMTG','PCPE','PMPE','ATGB','PRF','PF'].includes(rawTrack) ? rawTrack : 'ATGB';
+    currentTrack = ['PPPE','PMAL','GCMNF','GCMNT','GCMTG','PCPE','PMPE','ATGB','PRF','PF','PCTO','PCMG'].includes(rawTrack) ? rawTrack : 'ATGB';
   } catch(e){
     currentTrack = 'ATGB';
   }
 }
 
+function focoFirstRun(){
+  try{
+    if(localStorage.getItem('ct_foco_v1')) return;
+    localStorage.setItem('ct_foco_v1', '1');
+    if(!FOCUS_TRACKS.includes(currentTrack)){ currentTrack = 'PCPE'; saveTrack(); }
+  }catch(e){}
+}
 function saveTrack(){
   try{ localStorage.setItem(LS_TRACK_KEY, currentTrack); } catch(e){ console.error('Falha ao salvar trilha selecionada', e); }
 }
 
 // ============ RESUMO DE CADA CONCURSO (aparece no topo ao entrar na trilha) ============
 const CONCURSO_INFO = {
+  PCTO: { nome: "Polícia Civil do Tocantins — Oficial Investigador de Polícia", status: "Cebraspe contratado em 16/11/2026 · edital em preparação (governo falou em até 18 dias)", banca: "Cebraspe", cargo: "Oficial Investigador (antigos Agente e Escrivão) · nível superior em qualquer área", vagas: "323 de Oficial Investigador (452 no total, com 69 Delegado e 60 Perito) · sem cadastro de reserva", salario: "Confira no edital", inscricoes: "Ainda não abertas", prova: "A definir",
+    objetiva: "Prevista: 80 questões (formato a confirmar no edital)", redacao: "Prevista: sim (redação)", aprovacao: "A definir no edital",
+    etapas: "Objetiva + redação → avaliação psicológica → exames médicos → TAF → investigação social → curso de formação (previsão do termo de referência)",
+    alertas: ["Último concurso em 2014 (Aroeira): cortes de 75% (Agente) e 77% (Escrivão), mas com outra banca e outros cargos.", "12 anos sem concurso: espere muita gente de fora do estado.", "Quando o edital sair, a trilha é ajustada matéria por matéria."] },
+  PCMG: { nome: "Polícia Civil de Minas Gerais — Investigador de Polícia I", status: "Concurso anunciado (até 3.000 vagas) · sem edital e sem banca contratada", banca: "A definir (2024: FGV)", cargo: "Investigador de Polícia I · nível superior em qualquer área", vagas: "Até 3.000 no total; documento interno prevê 2.403 para Investigador (2024: 165)", salario: "Vencimento inicial de R$ 5.620,58 (tabela 2026)", inscricoes: "Ainda não abertas", prova: "A definir",
+    objetiva: "Referência 2024 (FGV): 70 questões A a E, 1 ponto cada (30 básicas + 40 específicas)", redacao: "Não teve em 2024", aprovacao: "2024: mínimo de 35 pontos (50%); corte final da ampla 54 pontos",
+    etapas: "2024: objetiva → exames biomédicos e biofísicos → avaliação psicológica → títulos → investigação social → curso de formação (ACADEPOL)",
+    alertas: ["Em 2024 foram 47.081 inscritos para 165 vagas (285 por vaga). Com ~2.400 vagas, a disputa muda de patamar.", "Exclusivas desta trilha: Medicina Legal, Criminologia e Lei Orgânica da PCMG (5.406/1969 e LC 129/2013).", "A PCMG costuma nomear muito além das vagas (2021: 510% a mais para Investigador)."] },
   PF: { nome: "Polícia Federal — Agente / Escrivão (seu objetivo principal)", status: "Sem edital novo · PF sinaliza novo concurso em 2027", banca: "CEBRASPE (últimos concursos)", cargo: "Agente, Escrivão e Papiloscopista · nível superior em qualquer área + CNH B", vagas: "A definir · déficit de 1.522 agentes e 478 escrivães (mar/2026)", salario: "R$ 14.710,10 (subsídio inicial desde maio/2026)", inscricoes: "Aguardando edital", prova: "A definir",
     objetiva: "Padrão PF/CEBRASPE: itens Certo/Errado; um erro anula um acerto", redacao: "Sim · prova discursiva", aprovacao: "Conforme edital (nos anteriores: notas mínimas por bloco e no total)",
     etapas: "Objetiva + Discursiva → TAF → Exames médicos → Avaliação psicológica → Investigação social → Curso de Formação (Academia Nacional de Polícia)",
@@ -2166,7 +2215,7 @@ function renderConcursoInfo(){
 }
 
 function setTrack(track){
-  if(!['PPPE','PMAL','GCMNF','GCMNT','GCMTG','PCPE','PMPE','ATGB','PRF','PF'].includes(track)) return;
+  if(!['PPPE','PMAL','GCMNF','GCMNT','GCMTG','PCPE','PMPE','ATGB','PRF','PF','PCTO','PCMG'].includes(track)) return;
   if(currentTrack === track) return;
   currentTrack = track;
   saveTrack();
@@ -2177,6 +2226,8 @@ function setTrack(track){
 // Datas de prova por trilha, pra montar o painel de urgencia.
 // date: null = ja ocorreu ou sem data definida ainda (vai pro fim da lista, mostrando status)
 const EXAM_DATES = {
+  PCTO:  { label: "PCTO", date: null, status: "Cebraspe contratado; edital em preparação" },
+  PCMG:  { label: "PCMG", date: null, status: "até 3 mil vagas anunciadas; sem edital nem banca" },
   GCMTG: { label: "GCM-Tangará",        date: "2026-11-29", status: null },
   GCMNF: { label: "GCM-Nísia Floresta", date: "2026-12-06", status: null },
   GCMNT: { label: "GCM-Natal", date: null, status: "Sem edital — comissão formada; previsão de 120 a 130 vagas; banca a definir" },
@@ -2191,6 +2242,8 @@ const EXAM_DATES = {
 
 // Detalhes de turno/local das provas policiais (quando conhecidos)
 const EXAM_EXTRA = {
+  PCTO: { banca: "Cebraspe" },
+  PCMG: { banca: "a definir" },
   GCMNF: { turno: "manhã (8h–12h)", local: "Nísia Floresta/RN", banca: "IDIB" },
   GCMTG: { turno: "manhã (portões 7h20 às 8h)", banca: "COMPERVE/UFRN", local: "Natal ou Tangará/RN (locais em 23/11)" },
   PMAL:  { turno: "provável tarde (Soldado)", local: "Maceió e Arapiraca (locais em 30/12)", banca: "Cebraspe" },
@@ -2230,6 +2283,7 @@ function renderExamDatesPanel(){
   const all = [];
   const withoutDate = [];
   Object.entries(EXAM_DATES).forEach(([track, info])=>{
+    if(!FOCUS_TRACKS.includes(track) && track !== currentTrack && !document.body.classList.contains('show-arq')) return;
     const ex = Object.assign({ track, policial:true }, info, EXAM_EXTRA[track]||{});
     if(info.date) all.push(ex); else withoutDate.push(ex);
   });
@@ -2274,6 +2328,8 @@ function renderExamDatesPanel(){
 
 /* ===== TEMAS POR ÁREA — arte vetorial original (sem fotos/brasões oficiais) ===== */
 const THEMES = {
+  PCTO:{a:'#3FA7D6',b:'#86D0F0',d:'#1D5670',bg:'#06090C',card:'#10151B',alt:'#161D25',line:'#24303C',badge:'PRÉ-EDITAL',tag:'Polícia Civil'},
+  PCMG:{a:'#C0504D',b:'#E8857F',d:'#6A2523',bg:'#0A0707',card:'#161010',alt:'#1E1616',line:'#332423',badge:'PRÉ-EDITAL',tag:'Polícia Civil'},
   PPPE:{a:'#B9C6D2',b:'#E5EEF5',d:'#5E6B78',bg:'#08090B',card:'#121418',alt:'#191C21',line:'#2A3038',badge:'PROVA 21/03',tag:'Polícia Penal'},
   PCPE:{a:'#D9A441',b:'#F2C76B',d:'#7E5A1E',bg:'#0B0708',card:'#161011',alt:'#1E1517',line:'#33241F',badge:'PROVA 07/03',tag:'Polícia Civil'},
   PMPE:{a:'#E5484D',b:'#FF7A7E',d:'#7C2427',bg:'#07080C',card:'#121319',alt:'#191B23',line:'#2C2730',badge:'PROVA 21/02',tag:'Polícia Militar'},
@@ -2301,7 +2357,7 @@ const BG_CANDIDATES = {
     ["https://wallpaperaccess.com/full/9386865.jpg","Ford Fusion PRF"]
   ]
 };
-const WM_TEXT = { PPPE:['POLÍCIA PENAL','PERNAMBUCO'], PCPE:['POLÍCIA CIVIL','PERNAMBUCO'], PMPE:['POLÍCIA MILITAR','PERNAMBUCO'], PMAL:['POLÍCIA MILITAR','ALAGOAS'],
+const WM_TEXT = { PCTO:['POLÍCIA CIVIL','TOCANTINS'], PCMG:['POLÍCIA CIVIL','MINAS GERAIS'], PPPE:['POLÍCIA PENAL','PERNAMBUCO'], PCPE:['POLÍCIA CIVIL','PERNAMBUCO'], PMPE:['POLÍCIA MILITAR','PERNAMBUCO'], PMAL:['POLÍCIA MILITAR','ALAGOAS'],
   GCMNF:['GUARDA MUNICIPAL','NÍSIA FLORESTA'], GCMNT:['GUARDA MUNICIPAL','NATAL'], GCMTG:['GUARDA MUNICIPAL','TANGARÁ'], ATGB:['AGENTE DE TRÂNSITO','GUARABIRA'], PRF:['PRF','POLÍCIA RODOVIÁRIA FEDERAL'], PF:['POLÍCIA FEDERAL','BRASIL'] };
 
 // ===== Wallpapers do Projeto Caveira (carregados do site deles; se não abrir, usa o fundo embutido) =====
@@ -2341,6 +2397,8 @@ function applyCaveiraWall(track, pref){
 try{ window.matchMedia('(orientation: portrait)').addEventListener('change', ()=>{ try{ applyTheme(currentTrack); }catch(e){} }); }catch(e){}
 
 const HERO_QUOTES = {
+  PCTO:['Doze anos sem concurso. Quem estiver pronto no dia do edital sai na frente.','Central Tática'],
+  PCMG:['Quem domina o núcleo comum disputa todas as Civis de uma vez.','Central Tática'],
   PRF:['Cada quilômetro de estudo encurta a estrada até a farda.','Central Tática'],
   PPPE:['Disciplina é fazer o que precisa ser feito, mesmo sem vontade.','Central Tática'],
   PF:['O edital não avisa. Quem já está pronto, passa.','Objetivo principal'],
@@ -2355,6 +2413,7 @@ function applyHero(track){
   const img=document.getElementById('heroImg'), bg=document.getElementById('themeBg');
   const src=HERO_IMG[track];
   if(img){ img.classList.toggle('baked', !!(HERO_META[track]||{}).baked); img.style.setProperty('--mpos', ({ATGB:'47%'})[track]||'82%'); }
+  if(!src){ if(img){ img.classList.remove('on'); img.removeAttribute('src'); } if(bg){ bg.classList.remove('on'); } }
   if(img && src && img.getAttribute('src')!==src){ img.classList.remove('on'); img.onload=()=>img.classList.add('on'); img.src=src; if(img.complete) img.classList.add('on'); }
   if(bg && src){ bg.onload=()=>bg.classList.add('on'); bg.src=src; if(bg.complete) bg.classList.add('on'); }
   const q=document.getElementById('heroQuote'), hq=HERO_QUOTES[track];
@@ -2588,7 +2647,7 @@ function shuffleArr(arr){
 
 // ============ HELPERS DE DADOS — EDITAL ============
 function editalTopicId(materiaIdx, topicIdx, track){ return (track||currentTrack) + ':m' + materiaIdx + '-t' + topicIdx; }
-const ALL_TRACKS = ['PPPE','PMAL','GCMNF','GCMNT','GCMTG','PCPE','PMPE','ATGB','PRF','PF'];
+const ALL_TRACKS = ['PPPE','PMAL','GCMNF','GCMNT','GCMTG','PCPE','PMPE','ATGB','PRF','PF','PCTO','PCMG'];
 function migrateEditalKeys(){
   let changed=false;
   Object.keys(editalState).forEach(k=>{ if(/^m\d+-t\d+$/.test(k)){ const v=editalState[k]; ALL_TRACKS.forEach(t=>{ const nk=t+':'+k; if(!(nk in editalState)) editalState[nk]=v; }); delete editalState[k]; changed=true; } });
@@ -2748,6 +2807,96 @@ function questionsForTopic(materia, topico){
 }
 function topicDepth(t){ const m = /^(\d{2}(?:\.\d+)*)\s/.exec(t||''); return m ? m[1].split('.').length - 1 : 0; }
 
+
+// ============ FOCO: PCPE · PPPE · PCTO · PCMG (plano de ataque) ============
+// núcleo: matéria → em quais concursos cai (s = sim, p = provável, '' = não)
+const ATK_NUCLEO = [
+  { m:'Língua Portuguesa', subj:['Língua Portuguesa'], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'s' },
+  { m:'Direito Constitucional', subj:['Direito Constitucional'], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'s' },
+  { m:'Direito Administrativo', subj:['Direito Administrativo'], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'s' },
+  { m:'Direito Penal', subj:['Direito Penal'], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'s' },
+  { m:'Processo Penal', subj:['Direito Processual Penal'], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'s' },
+  { m:'Informática', subj:['Informática (Guarda Municipal)','TI e Segurança Cibernética'], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'s' },
+  { m:'Legislação Penal Especial', subj:['Legislação Penal Especial — PF','Legislação Extravagante — Grupos Vulneráveis'], PCPE:'', PPPE:'s', PCTO:'p', PCMG:'s' },
+  { m:'Direitos Humanos', subj:['Direitos Humanos'], PCPE:'', PPPE:'s', PCTO:'p', PCMG:'s' },
+  { m:'Raciocínio Lógico', subj:['Raciocínio Lógico-Matemático'], PCPE:'s', PPPE:'', PCTO:'p', PCMG:'s' },
+  { m:'Redação / discursiva', subj:[], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'' },
+  { m:'Execução Penal (LEP)', subj:['Lei de Execução Penal (LEP) — PPRN','Direitos Humanos na Execução Penal — PPRN'], PCPE:'', PPPE:'s', PCTO:'', PCMG:'p' },
+  { m:'Contabilidade', subj:['Contabilidade e Análise Financeira'], PCPE:'s', PPPE:'', PCTO:'', PCMG:'' },
+  { m:'Estatística', subj:['Estatística e Análise de Dados'], PCPE:'s', PPPE:'', PCTO:'', PCMG:'' },
+  { m:'Medicina Legal', subj:['Medicina Legal'], PCPE:'', PPPE:'', PCTO:'p', PCMG:'s' },
+  { m:'Criminologia', subj:[], PCPE:'', PPPE:'', PCTO:'', PCMG:'s' },
+  { m:'Ética no Serviço Público', subj:['Ética no Serviço Público'], PCPE:'', PPPE:'s', PCTO:'', PCMG:'' },
+  { m:'Legislação estadual', subj:['Legislação Estadual — PCPE','Legislação Específica — Polícia Penal PE'], PCPE:'s', PPPE:'s', PCTO:'s', PCMG:'s', obs:'cada estado tem a sua' }
+];
+const ATAQUE = {
+  PCPE: { prova:'2027-03-07', formato:'Cebraspe · 60 questões A a E + redação de 30 pontos (mínimo 15) · eliminado abaixo de 30/60',
+    pesos:[['P1 · Noções de Direito (Constitucional, Administrativo, Penal, Processo Penal, Legislação Estadual)',20],['P2 · Específicos (Português, Informática, Raciocínio Lógico, Contabilidade, Estatística)',40],['Redação (segurança pública)',30]],
+    chave:'O diferencial é o P2: Contabilidade e Estatística só caem aqui e derrubam quem deixa para depois. Português e Raciocínio Lógico também estão no P2, então o P2 vale o dobro do P1.',
+    exclusivas:['Contabilidade','Estatística','Legislação Estadual de PE'] },
+  PPPE: { prova:'2027-03-21', formato:'Cebraspe · 60 questões A a E (20 gerais + 40 específicas) + discursiva de 10 pontos · mínimo de 30 na objetiva',
+    pesos:[['Gerais (Português, Ética, Legislação Estadual, Informática)',20],['Específicos (Administrativo, Constitucional, Penal, Processo Penal, Legislação Especial, Execução Penal, Direitos Humanos)',40],['Discursiva (atualidades: sistema prisional)',10]],
+    chave:'Duas semanas depois da PCPE e com o mesmo núcleo. O que muda é Execução Penal, Direitos Humanos na execução e a Lei Antifacção (15.358/2026). Raciocínio Lógico saiu do conteúdo.',
+    exclusivas:['Execução Penal (LEP)','Ética no Serviço Público','Lei 15.358/2026 (Antifacção)'] },
+  PCTO: { prova:null, formato:'Cebraspe · previsto 80 questões + redação (confirmar no edital)',
+    pesos:[['Núcleo jurídico (Constitucional, Administrativo, Penal, Processo Penal, Leg. Especial)',45],['Básicas (Português, Informática, Raciocínio Lógico)',30],['Leg. do Tocantins e Direitos Humanos',5],['Redação',20]],
+    chave:'Sem edital, o melhor ataque é o núcleo Cebraspe que você já estuda para PCPE e PPPE. Quando o edital sair, entram a legislação do Tocantins e o que for específico. Distribuição de pesos ao lado é estimativa.',
+    exclusivas:['Legislação do Tocantins (aguarda edital)'] },
+  PCMG: { prova:null, formato:'Referência 2024 (FGV) · 70 questões A a E · mínimo 35 · sem redação',
+    pesos:[['Português',10],['Informática',8],['Raciocínio Lógico',6],['Lei Orgânica da PCMG',6],['Direito Administrativo',6],['Direito Constitucional',6],['Direito Penal',5],['Processo Penal',5],['Medicina Legal',5],['Criminologia',5],['Legislação Extravagante',4],['Direitos Humanos',4]],
+    chave:'54 de 70 foi o corte de 2024. Nenhuma matéria passa de 10 questões: quem vai bem no núcleo e garante Medicina Legal + Criminologia (10 questões juntas) passa. FGV cobra casos práticos e lei seca.',
+    exclusivas:['Medicina Legal','Criminologia','Lei Orgânica da PCMG (5.406/1969 e LC 129/2013)'] }
+};
+function atkStats(subjs){
+  let a = 0, c = 0, tot = 0;
+  QUESTIONS.forEach(q => { if(subjs.includes(q.subject)){ tot++; const p = progress[q.id]; if(p){ a++; if(p.correct) c++; } } });
+  return { a, c, tot, pct: a ? Math.round(c/a*100) : null };
+}
+function atkFases(){
+  const hoje = new Date().toISOString().slice(0,10);
+  const F = [
+    { ate:'2027-03-07', t:'Fase 1 · até a PCPE (07/03)', d:'Núcleo comum todo dia (Português, Constitucional, Administrativo, Penal, Processo Penal, Informática) + Contabilidade e Estatística em dias alternados + 1 redação por semana. Legislação Estadual de PE nas 3 últimas semanas.' },
+    { ate:'2027-03-21', t:'Fase 2 · da PCPE à PPPE (08 a 21/03)', d:'Só o delta da PPPE: Execução Penal (LEP), Direitos Humanos na execução, Ética, Lei Antifacção e Legislação Especial. Núcleo apenas em revisão (flashcards e questões erradas). 2 discursivas curtas.' },
+    { ate:'2099-12-31', t:'Fase 3 · PCTO e PCMG (a partir de 22/03)', d:'Ajustar à PCTO assim que o edital sair (legislação do Tocantins). Para a PCMG: Medicina Legal, Criminologia e Lei Orgânica, no estilo FGV (casos práticos). Se a prova da PCTO cair antes de março, ela sobe para a Fase 1.' }
+  ];
+  let ativa = F.findIndex(f => hoje <= f.ate);
+  return F.map((f,i) => `<div class="fase ${i===ativa?'now':''}"><b>${f.t}</b>${i===ativa?' <span class="tag ok">agora</span>':''}<br>${f.d}</div>`).join('');
+}
+function renderAtaque(){
+  if(!FOCUS_TRACKS.includes(currentTrack)) return '';
+  const A = ATAQUE[currentTrack];
+  const maxP = Math.max(...A.pesos.map(p => p[1]));
+  const ex = EXAM_DATES[currentTrack] || {}; const dias = ex.date ? _daysTo(ex.date) : null;
+  const pesos = A.pesos.map(p => `<div class="bar"><span class="n">${p[0]}</span><span class="t"><i style="width:${Math.round(p[1]/maxP*100)}%"></i></span><span class="q">${p[1]}${currentTrack==='PCTO'?'%':' pts'}</span></div>`).join('');
+  const sym = v => v==='s' ? '✅' : v==='p' ? '🟡' : '—';
+  const rows = ATK_NUCLEO.map(r => {
+    const n = FOCUS_TRACKS.filter(k => r[k]).length;
+    const st = r.subj.length ? atkStats(r.subj) : null;
+    let perf = '<span style="opacity:.5">sem questões</span>';
+    if(st && st.a){ const cl = st.pct >= 75 ? 'ok' : st.pct >= 60 ? 'mid' : 'red'; perf = `<span class="tag ${cl}">${st.pct}% em ${st.a}</span>`; }
+    else if(st && st.tot) perf = `<span style="opacity:.6">0 de ${st.tot} feitas</span>`;
+    return `<tr><td>${r.m}${r.obs?` <span style="opacity:.55;font-size:10.5px">(${r.obs})</span>`:''}</td>${FOCUS_TRACKS.map(k=>`<td class="${k===currentTrack?'me':''}">${sym(r[k])}</td>`).join('')}<td>${n}/4</td><td>${perf}</td></tr>`;
+  }).join('');
+  // pontos fracos do concurso atual: matérias da trilha com aproveitamento < 60% (mínimo 15 respondidas) ou nunca praticadas
+  const meus = ATK_NUCLEO.filter(r => r[currentTrack] && r.subj.length).map(r => Object.assign({ m:r.m }, atkStats(r.subj)));
+  const fracos = meus.filter(s => s.a >= 15 && s.pct < 60).sort((a,b)=>a.pct-b.pct);
+  const virgens = meus.filter(s => s.a < 15);
+  const alerta = (fracos.length ? `<div style="margin-top:6px">🔻 <b>Reforçar já:</b> ${fracos.map(s=>`${s.m} (${s.pct}%)`).join(' · ')}</div>` : '') +
+                 (virgens.length ? `<div style="margin-top:4px">⚪ <b>Pouco praticadas:</b> ${virgens.map(s=>s.m).join(' · ')}</div>` : '') +
+                 `<div style="margin-top:4px">⭐ <b>Só cai aqui:</b> ${A.exclusivas.join(' · ')}</div>`;
+  let open = true; try{ open = localStorage.getItem('ct_atk_open') !== '0'; }catch(e){}
+  return `<div class="card atk"><div class="card-pad"><details id="atkDet" ${open?'open':''}><summary style="cursor:pointer"><h2 class="section-title" style="display:inline">🎯 Plano de ataque · ${currentTrack}</h2> ${dias!==null && dias>=0 ? `<span class="tag mid">faltam ${dias} dias</span>` : '<span class="tag">sem data de prova</span>'}</summary>
+    <div style="font-size:12.5px;opacity:.85;margin:8px 0">${A.formato}</div>
+    <div class="atk-grid">
+      <div><h3>Onde estão os pontos</h3>${pesos}<div style="font-size:12.5px;line-height:1.5;margin-top:8px">${A.chave}</div></div>
+      <div><h3>Seu radar nesta trilha</h3><div style="font-size:12.5px;line-height:1.5">${alerta}</div><h3>Ordem de ataque (as 4 provas)</h3>${atkFases()}</div>
+    </div>
+    <h3>Núcleo comum dos 4 concursos</h3>
+    <div style="overflow-x:auto"><table><thead><tr><th>Matéria</th>${FOCUS_TRACKS.map(k=>`<th class="${k===currentTrack?'me':''}">${k}</th>`).join('')}<th>Cai em</th><th>Seu aproveitamento</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="font-size:11px;opacity:.6;margin-top:6px">✅ cai · 🟡 provável (sem edital) · aproveitamento = acertos nas questões que você já respondeu no site, somando todas as trilhas. Matéria que cai nos 4 rende 4 vezes: comece por ela.</div>
+  </details></div></div>`;
+}
+
 function renderEdital(){
   currentView = 'edital';
   tabsNav.style.display = 'flex';
@@ -2793,7 +2942,7 @@ function renderEdital(){
     `;
   }).join('');
 
-  app.innerHTML = `
+  app.innerHTML = renderAtaque() + `
     <div class="card">
       <div class="card-pad">
         <h2 class="section-title">Cobertura do Edital</h2>
@@ -4377,10 +4526,14 @@ initSync();
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ try{ pullFromCloud(); }catch(e){} } });
 updateSyncStatusUI();
 document.getElementById('trackSwitcher').addEventListener('click', (e)=>{
+  if(e.target.closest('#arqToggle')){ document.body.classList.toggle('show-arq'); try{ localStorage.setItem('ct_arq_open', document.body.classList.contains('show-arq') ? '1' : '0'); }catch(_){} renderExamDatesPanel(); return; }
   const btn = e.target.closest('button[data-track]');
   if(!btn) return;
   setTrack(btn.getAttribute('data-track'));
 });
+try{ if(localStorage.getItem('ct_arq_open') === '1') document.body.classList.add('show-arq'); }catch(e){}
+focoFirstRun();
+document.addEventListener('toggle', e => { if(e.target && e.target.id === 'atkDet'){ try{ localStorage.setItem('ct_atk_open', e.target.open ? '1' : '0'); }catch(_){} } }, true);
 updateTrackUI();
 renderEdital();
 </script>
@@ -4705,7 +4858,7 @@ function renderPainel(){
   const heat=heatHTML(); const mis=missions(ts);
   const subj=ts.rows.slice().sort((a,b)=>{ if(!a.answered&&!b.answered) return b.total-a.total; if(!a.answered) return 1; if(!b.answered) return -1; return a.pct-b.pct; });
   const days = ex.date ? _daysTo(ex.date) : null;
-  app.innerHTML = `
+  app.innerHTML = renderAtaque() + `
   <div class="pn">
     <div class="pn-top">
       <div class="pn-card pn-count v2-rv" id="pnCount">
