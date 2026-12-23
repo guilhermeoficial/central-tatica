@@ -490,6 +490,9 @@ body.show-arq #arqToggle{ color:var(--gold-bright) !important; }
 .trio-ex h3{margin-top:6px}
 .trio-er{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12.5px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07)}.trio-er span:first-child{flex:1;min-width:150px}.trio-er .btn{padding:3px 10px;font-size:12px}
 .trio-today{display:grid;gap:6px}
+.oc-t{width:100%;table-layout:fixed}.oc-t td,.oc-t th{text-align:center!important;white-space:nowrap}.oc-t th:first-child{width:34%}.oc-t td:first-child,.oc-t th:first-child{text-align:left!important;white-space:normal;min-width:170px}
+.oc-t .oc-y{color:#3fb950;font-weight:800}.oc-t .oc-p{color:#e3b341;font-weight:800}.oc-t .oc-n{opacity:.35}
+.oc-t th.oc-civ{color:#58a6ff}.oc-t tr.oc-q td{font-size:10.5px!important;opacity:.75;white-space:normal}
 .trio-b{display:flex;gap:10px;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:44px}
 .trio-b.ok{border-color:#3fb950;background:rgba(63,185,80,.08)}.trio-b.ok .trio-bt b{text-decoration:line-through;opacity:.7}
 .trio-b input{width:20px;height:20px;accent-color:#3fb950;flex:none}
@@ -576,6 +579,7 @@ body.show-arq #arqToggle{ color:var(--gold-bright) !important; }
   <button data-tab="comparar">🔀 Comparar</button>
   <button data-tab="redacao">✍️ Redação</button>
   <button data-tab="trio">🎯 Estratégia 4 provas</button>
+  <button data-tab="outros">🧭 Fora da polícia</button>
 </nav>
 
 <div id="concursoInfo"></div>
@@ -2324,7 +2328,8 @@ const OUTROS_CONCURSOS = [
   { label: "ENEM 2026: 2º dia (Natureza e Matemática)", date: "2026-11-15", turno: "portões 12h–13h, prova 13h30–18h30 (horário de Brasília)", local: "local no Cartão de Confirmação", banca: "Inep" },
   { label: "Câmara de Mossoró: Analista de TI", date: "2026-12-06", turno: "tarde (nível superior), 4 horas", local: "somente em Mossoró/RN (locais até 30/11)", banca: "Comperve/UFRN", obs: "Inscrições encerradas" },
   { label: "Transpetro: Engenharia Elétrica (Edital 4, nível superior)", date: "2026-12-06", turno: "turno no Cartão de Confirmação (a partir de 01/12); 4h30 de prova", local: "cidade escolhida na inscrição (Natal está no Anexo II)", banca: "Cesgranrio", obs: "Prova feita. Gabarito saiu em 07/12; notas da objetiva do Edital 4 em 14/01/2027" },
-  { label: "Prefeitura de Campina Grande: Engenheiro Eletricista (Projetista)", date: "2027-02-20", turno: "20 ou 21/02 (confira o dia do cargo no novo cronograma)", local: "Campina Grande/PB", banca: "Idecan", obs: "Novo cronograma de 22/12: edital geral em 20 e 21/02/2027 e inscrições reabertas até 20/01. Se o seu cargo cair no dia 21, choca com a PMPE" }
+  { label: "Prefeitura de Extremoz: Professor de Informática", date: "2027-02-28", turno: "provavelmente manhã, 8h às 12h30 (a tarde é dos Anos Iniciais e da Educação Infantil)", local: "Extremoz/RN (locais em 19/02)", banca: "Instituto Seleção", obs: "Inscrições até 08/01/2027. Mesmo dia da GCM-CG: veja a aba Fora da polícia" },
+  { label: "Prefeitura de Campina Grande: Engenheiro Eletricista (Projetista)", date: "2027-02-20", turno: "sábado 20/02, turno ainda não informado", local: "Campina Grande/PB", banca: "Idecan", obs: "Inscrições reabertas até 20/01 (isenção até 08/01). A parte geral é quase igual à da GCM-CG: veja a aba Fora da polícia" }
 ];
 // Prazos de inscrição, isenção e locais (somem sozinhos depois que vencem)
 const PRAZOS = [
@@ -2333,6 +2338,7 @@ const PRAZOS = [
   { date:"2026-12-30", label:"PMAL: consulta dos locais de prova (17/01)" },
   { date:"2027-01-04", label:"PPPE: fim das inscrições, 18h (boleto até 06/01)" },
   { date:"2027-01-08", label:"Campina Grande (GCM e edital geral): último dia para pedir isenção" },
+  { date:"2027-01-08", label:"Extremoz (Professor de Informática): fim das inscrições, 23h59 · taxa R$ 172,40" },
   { date:"2027-01-11", label:"PCTO: abrem as inscrições (10h) · taxa R$ 220 · isenção pela Área do Candidato" },
   { date:"2027-01-14", label:"Transpetro (Edital 4): notas da prova objetiva" },
   { date:"2027-01-25", label:"GCM-Nísia: resultado definitivo da objetiva (com o julgamento dos recursos)" },
@@ -2344,6 +2350,7 @@ const PRAZOS = [
   { date:"2027-03-05", label:"PPPE: locais de prova" }
 ];
 const CONFLITO_NOTAS = {
+  "2027-02-28": "⚠️ <b>CONFLITO em 28/02:</b> Extremoz (Professor de Informática, provavelmente de manhã, 8h às 12h30) e GCM de Campina Grande (manhã na retificação anterior). São cerca de 200 km entre as duas cidades, então não dá para fazer as duas se ficarem no mesmo turno. Decida antes de 08/01, quando fecham as inscrições de Extremoz.",
   "2026-12-06": "⚠️ <b>CONFLITO SÉRIO em 06/12:</b> três provas no mesmo dia. GCM-Nísia é de manhã em Nísia Floresta; a Câmara de Mossoró é à tarde e só em Mossoró (≈280 km, cerca de 4 h de estrada): sair da prova da GCM às 12h e chegar a Mossoró antes de os portões fecharem é praticamente impossível. A Transpetro (Cesgranrio, 4h30 de prova) só revela o turno no Cartão de Confirmação, em 01/12: se for de manhã, colide com a GCM; se for à tarde, colide com Mossoró. Na prática, você fará no máximo duas, e só se a Transpetro for à tarde em Natal (GCM de manhã + Transpetro à tarde). Decida a prioridade antes de 01/12."
 };
 
@@ -2795,7 +2802,7 @@ function planoOverallStats(){
 
 // ============ NAVEGAÇÃO ============
 function setActiveTab(tab){
-  document.body.classList.toggle('cmp-wide', tab==='comparar' || tab==='trio');
+  document.body.classList.toggle('cmp-wide', tab==='comparar' || tab==='trio' || tab==='outros');
   tabsNav.querySelectorAll('button').forEach(b=>{
     b.classList.toggle('active', b.getAttribute('data-tab') === tab);
   });
@@ -2814,7 +2821,120 @@ tabsNav.addEventListener('click', (e)=>{
   if(tab === 'comparar') renderComparativo();
   if(tab === 'redacao' && window.renderRedacao) window.renderRedacao();
   if(tab === 'trio') renderTrio();
+  if(tab === 'outros') renderOutros();
 });
+
+// ============ VIEW: FORA DA POLÍCIA (Extremoz e Campina Grande Engenheiro) ============
+const OUT = {
+  provas: [
+    { k:'EXT', nome:'Professor de Informática · Prefeitura de Extremoz/RN', data:'2027-02-28', banca:'Instituto Seleção (Edital 001/2026)',
+      turno:'domingo; turno da manhã, 8h às 12h30 (a tarde é só de Anos Iniciais e Educação Infantil, então Informática deve ficar de manhã: confirme no cartão)',
+      obj:'50 questões de múltipla escolha, 80 pontos. Nº de alternativas não informado no edital', pesos:'Português 10 × 1,5 = 15 · Informática 5 × 1 = 5 · Conhecimentos Gerais e do Município 10 × 1 = 10 · Específicos 25 × 2 = 50',
+      minimo:'40 de 80 na objetiva e ao menos 1 acerto em cada disciplina', disc:'Sim: 15 a 25 linhas sobre tema da área, 20 pontos, mínimo 10 (só corrigem até 3 vezes o nº de vagas)', tit:'Sim, até 20 pontos (doutorado 7, mestrado 5, especialização 3, tempo de serviço até 5)',
+      vagas:'4 + 1 de cadastro de reserva', sal:'R$ 5.130,63 por 30 h', insc:'até 08/01/2027, 23h59 · taxa R$ 172,40', req:'Licenciatura em Informática ou Computação, ou curso superior em TI (bacharelado ou tecnólogo) com formação pedagógica',
+      esp:'Hardware e periféricos, sistemas operacionais, manutenção do laboratório, redes locais e diagnóstico de falhas, contas e controle de acesso, pensamento computacional, algoritmos (sequência, seleção, repetição), programação em blocos, planejamento e avaliação, acessibilidade e cidadania digital. Mais o bloco comum dos professores: LDB, ECA e BNCC.' },
+    { k:'CGE', nome:'Engenheiro Eletricista (Projetista) · Prefeitura de Campina Grande/PB', data:'2027-02-20', banca:'IDECAN (Edital 01/2026)',
+      turno:'sábado 20/02 (adiada do quadro geral); turno ainda não informado',
+      obj:'40 questões A a D, 60 pontos, 3 horas', pesos:'Português 10 · Informática 5 · História de CG 3 · Legislação e Ética 3 (peso 1) · Específicos 20 × 2 = 40',
+      minimo:'30 de 60, ao menos 1 ponto em cada disciplina geral e 2 pontos em cada específica', disc:'Não', tit:'Não (títulos só para professores)',
+      vagas:'3', sal:'R$ 5.523,82', insc:'reabertas até 20/01/2027 (isenção até 08/01, boleto até 21/01)', req:'Engenharia Elétrica + registro no conselho',
+      esp:'Sistemas elétricos de MT e BT, fator de potência, entradas de energia e cabines, cálculo de demanda, quadros, iluminação e luminotécnica, SPDA, alarme de incêndio, redes estruturadas, orçamento (quantitativos, BDI, cronograma físico-financeiro), manutenção predial, NBR 5410, 5419, 14039, NR-10, eficiência energética, Lei 14.133/2021, Lei 5.194/1966, Código de Ética do CONFEA, ART, legislação urbanística e NBR 9050.' }
+  ],
+  // ✓ cai · ~ cai em parte ou implícito · — não está no edital
+  cols: ['EXT','CGE','GCMCG','PMAL','PCPE','PPPE'],
+  lab: { EXT:'Extremoz', CGE:'CG Eng.', GCMCG:'GCM-CG', PMAL:'PMAL', PCPE:'PCPE', PPPE:'PPPE' },
+  grupos: [
+    { g:'Língua Portuguesa', s:['Língua Portuguesa'], q:{EXT:'10 q · peso 1,5',CGE:'10 q',GCMCG:'8 q',PMAL:'20 itens C/E',PCPE:'Cebraspe A–E',PPPE:'Cebraspe A–E'}, linhas:[
+      ['Interpretação de textos','✓✓✓✓✓✓'],
+      ['Tipos e gêneros textuais','✓~~✓✓✓'],
+      ['Coesão, referenciação e conectores','✓✓✓✓✓✓'],
+      ['Ortografia e acentuação','✓✓✓✓✓✓'],
+      ['Pontuação','✓✓✓✓✓✓'],
+      ['Classes de palavras e morfologia','✓✓✓✓✓~'],
+      ['Coordenação e subordinação','✓✓✓✓✓✓'],
+      ['Concordância verbal e nominal','✓✓✓✓✓✓'],
+      ['Regência verbal e nominal','✓✓✓✓✓—'],
+      ['Crase','✓——✓✓✓'],
+      ['Colocação pronominal','✓✓✓✓✓✓'],
+      ['Tempos e modos verbais','~✓✓✓✓✓'],
+      ['Significação das palavras','✓✓✓✓✓✓'],
+      ['Reescrita e equivalência de estruturas','—✓✓✓✓✓'],
+      ['Formação de palavras e flexão','—✓✓———'],
+      ['Variação linguística','✓—————'],
+      ['Figuras de linguagem','✓—————']
+    ]},
+    { g:'Matemática e Raciocínio Lógico', s:['Raciocínio Lógico-Matemático','Matemática (Guarda Municipal)','Matemática Financeira — PMAL'], q:{EXT:'não cai',CGE:'não cai',GCMCG:'4 q',PMAL:'10 itens',PCPE:'sim',PPPE:'não cai'}, linhas:[
+      ['Lógica (estruturas, dedução, proposições)','——✓—✓—'],
+      ['Problemas aritméticos, razão, proporção, porcentagem','——✓✓✓—'],
+      ['Juros e matemática financeira','———✓——']
+    ]},
+    { g:'Noções de Informática', s:['Informática (Guarda Municipal)'], q:{EXT:'5 q + específicas',CGE:'5 q',GCMCG:'não cai',PMAL:'10 itens',PCPE:'sim',PPPE:'sim'}, linhas:[
+      ['Windows, pastas, arquivos e atalhos','✓✓—✓✓✓'],
+      ['Editor de textos, planilhas e apresentações','✓✓—✓✓✓'],
+      ['Internet, navegadores e correio eletrônico','✓✓—✓✓✓'],
+      ['Nuvem e compartilhamento','✓✓—✓✓~'],
+      ['Segurança: malware, phishing, backup, senhas','✓✓—✓✓✓'],
+      ['Linux','—✓————'],
+      ['Reuniões online (Teams, Meet, Zoom)','—✓————'],
+      ['Hardware, redes e algoritmos (nível de professor)','✓—————']
+    ]},
+    { g:'Ética, administração pública e leis gerais', s:['Ética no Serviço Público'], q:{EXT:'dentro de Conhec. Gerais',CGE:'3 q',GCMCG:'4 q',PMAL:'—',PCPE:'—',PPPE:'Ética no Serviço Público'}, linhas:[
+      ['Ética e moral, ética no serviço público','✓✓✓——✓'],
+      ['Princípios da Administração (LIMPE)','✓✓✓✓✓✓'],
+      ['LGPD (Lei 13.709/2018)','—✓✓——✓'],
+      ['Lei de Acesso à Informação (Lei 12.527/2011)','—✓✓———'],
+      ['ECA (Lei 8.069/1990)','✓—✓✓—✓'],
+      ['Lei Orgânica do Município','✓✓✓———'],
+      ['Estatuto dos servidores do município','✓—————']
+    ]},
+    { g:'História e conhecimentos locais', s:['História de Campina Grande/PB'], q:{EXT:'10 q (com ética e leis)',CGE:'3 q',GCMCG:'4 q',PMAL:'10 itens (Alagoas)',PCPE:'—',PPPE:'—'}, linhas:[
+      ['História de Campina Grande','—✓✓———'],
+      ['História, geografia e cultura de Extremoz','✓—————'],
+      ['Atualidades','✓————~']
+    ]}
+  ]
+};
+function renderOutros(){
+  currentView='outros'; tabsNav.style.display='flex'; setActiveTab('outros');
+  const fmt = d => d.split('-').reverse().join('/');
+  const perf = subjs => { const st=atkStats(subjs); if(st.a){ const cl=st.pct>=75?'ok':st.pct>=60?'mid':'red'; return `<span class="tag ${cl}">${st.pct}% em ${st.a}</span>`; } return st.tot?`<span style="opacity:.6;font-size:11px">0 de ${st.tot} feitas</span>`:''; };
+  const go = (subjs,lbl) => `<button class="btn trio-go" data-s="${encodeURIComponent(JSON.stringify(subjs))}">${lbl||'Praticar'}</button>`;
+  const days = OUT.provas.concat([{k:'GCMCG',nome:'GCM-CG',data:'2027-02-28'}]).map(p=>{ const n=_daysTo(p.data); return `<div class="trio-cd"><b>${p.k==='EXT'?'Extremoz':p.k==='CGE'?'CG Engenheiro':'GCM-CG (polícia)'}</b><span>${fmt(p.data)}</span><em>${n===null?'':n>0?'faltam '+n+' dias':n===0?'é hoje':'prova feita'}</em></div>`; }).join('');
+  const rows = [['Banca','banca'],['Data e turno',p=>fmt(p.data)+', '+p.turno],['Objetiva','obj'],['Distribuição','pesos'],['Para passar','minimo'],['Discursiva','disc'],['Títulos','tit'],['Vagas','vagas'],['Salário','sal'],['Inscrições','insc'],['Requisito','req'],['Específicas','esp']];
+  const tab = `<div style="overflow-x:auto"><table class="trio-t"><thead><tr><th></th>${OUT.provas.map(p=>`<th>${p.nome}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${OUT.provas.map(p=>`<td>${typeof r[1]==='function'?r[1](p):p[r[1]]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const cell = ch => ch==='✓'?'<td class="oc-y">✓</td>':ch==='~'?'<td class="oc-p" title="cai em parte ou implícito">≈</td>':'<td class="oc-n">·</td>';
+  const head = `<tr><th>Tópico</th>${OUT.cols.map(c=>`<th class="${['EXT','CGE'].includes(c)?'oc-civ':''}">${OUT.lab[c]}</th>`).join('')}</tr>`;
+  const mat = OUT.grupos.map(G=>{
+    const cont = OUT.cols.map((c,i)=>G.linhas.filter(l=>[...l[1]][i]==='✓').length);
+    return `<div class="trio-n"><div class="trio-nh"><b>${G.g}</b>${perf(G.s)}${go(G.s)}</div>
+    <div style="overflow-x:auto"><table class="trio-t oc-t"><thead>${head}<tr class="oc-q"><td>Peso na prova</td>${OUT.cols.map(c=>`<td>${G.q[c]||''}</td>`).join('')}</tr></thead><tbody>
+    ${G.linhas.map(l=>`<tr><td>${l[0]}</td>${[...l[1]].map(cell).join('')}</tr>`).join('')}
+    <tr class="me"><td>Tópicos que caem</td>${cont.map(n=>`<td>${n}/${G.linhas.length}</td>`).join('')}</tr></tbody></table></div></div>`; }).join('');
+  app.innerHTML = `<div class="card atk trio"><div class="card-pad">
+    <div class="eyebrow">🧭 Fora da polícia</div><h2 class="section-title">Professor de Informática (Extremoz) × Engenheiro Eletricista (Campina Grande)</h2>
+    <p style="font-size:13px;line-height:1.55;opacity:.9">Aba separada: estes dois não entram no plano diário das 4 provas policiais. A comparação abaixo mostra o que é comum a eles e às provas policiais (GCM-CG, PMAL, PCPE e PPPE), para você não estudar a mesma coisa duas vezes.</p>
+    <div class="trio-cds">${days}</div>
+    <div class="trio-n" style="border-left-color:#FF8A8E"><div class="trio-nh"><b>⚠️ 28/02: Extremoz e GCM de Campina Grande no mesmo dia</b></div>
+      <div class="trio-c">Extremoz deve ser de manhã (8h às 12h30). A GCM-CG foi marcada para a manhã na retificação anterior, e o turno novo sai com os locais em 19/02. Se as duas ficarem de manhã, não dá para fazer as duas: são cerca de 200 km entre Extremoz e Campina Grande. <b>Você precisa escolher antes de 08/01</b>, quando fecham as inscrições de Extremoz (as da GCM-CG vão até 20/01).</div>
+      <div class="trio-x">Para comparar: Extremoz paga R$ 5.130,63, fica do lado de Natal e cobra exatamente o que você ensina (algoritmos, redes, hardware), mas tem só 4 vagas. A GCM-CG paga R$ 3.242 com a GEAT, tem 30 vagas, TAF e fica a cerca de 3 h de estrada.</div>
+      <div class="trio-x">⚠️ <b>Confira o requisito de Extremoz antes de pagar a taxa:</b> licenciatura em Informática ou Computação, ou graduação em TI com formação pedagógica. Engenharia Elétrica e uma especialização em Desenvolvimento Web, sozinhas, provavelmente não atendem.</div></div>
+    <div class="trio-n" style="border-left-color:#58a6ff"><div class="trio-nh"><b>20/02: Engenheiro de Campina Grande</b></div>
+      <div class="trio-c">É num sábado, 8 dias antes da GCM-CG. A parte geral do Engenheiro é praticamente a mesma da GCM-CG, porque a banca e o anexo são os mesmos: Português com o mesmo conteúdo, História de Campina Grande e Legislação e Ética (Lei Orgânica, LGPD e LAI). Só Informática (5 questões) é extra, e Raciocínio Lógico não cai no nível superior.</div>
+      <div class="trio-x">⚠️ O quadro do nível superior soma 41 questões (10 + 5 + 3 + 3 + 20), mas o edital fecha em 40 questões e 60 pontos. Uma das disciplinas gerais deve ter 2 questões. Confira na próxima retificação.</div></div>
+    <h3>1 · Formato lado a lado</h3>${tab}
+    <h3>2 · Versus por assunto: o que cai em cada prova</h3>
+    <p style="font-size:12px;opacity:.8">✓ cai · ≈ cai em parte ou está implícito · ponto apagado: não está no edital. As colunas em azul são as provas fora da polícia. O botão "Praticar" usa as questões que já estão no site.</p>
+    ${mat}
+    <h3>3 · Leitura crítica</h3>
+    <div class="trio-n"><div class="trio-c">
+    <b>Português é o elo entre todas as provas.</b> Os itens centrais caem em todas: interpretação, coesão, pontuação, concordância, coordenação e subordinação, colocação pronominal e significação. O Português do Cebraspe (PMAL, PCPE e PPPE) é o mais exigente e prepara para as outras. Em Extremoz faltam só dois itens: variação linguística e figuras de linguagem. Lá, Português vale 1,5 ponto por questão, então pesa mais que Informática e que Conhecimentos Gerais.<br><br>
+    <b>Matemática e Raciocínio Lógico não caem nas duas provas fora da polícia.</b> O tempo de RL só rende para a GCM-CG, a PMAL e a PCPE.<br><br>
+    <b>O que decide as duas provas são as específicas.</b> Em Extremoz, as específicas valem 50 dos 80 pontos (62,5%). No Engenheiro, valem 40 dos 60 (67%). Nas gerais, o objetivo é não zerar nenhuma disciplina, porque cada uma exige ao menos 1 acerto. Nas duas, as específicas são o que você já faz no trabalho e em sala de aula. Por isso, reserve o tempo para revisar normas (NBR 5410, NBR 5419, NR-10) e a parte pedagógica (LDB, ECA, BNCC), não para aprender assunto novo.<br><br>
+    <b>Pontes inesperadas:</b> o ECA cai em Extremoz, na GCM-CG, na PMAL e na PPPE. A LGPD cai no Engenheiro, na GCM-CG e na PPPE. Lei Orgânica, LAI e História de Campina Grande servem igualmente à GCM-CG e ao Engenheiro.
+    </div></div>
+  </div></div>`;
+  app.querySelectorAll('.trio-go').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); renderSetup(JSON.parse(decodeURIComponent(b.dataset.s))); });
+}
 
 // ============ VIEW: TRIO (PMAL · GCM-CG · PCPE · PPPE) ============
 const TRIO = {
