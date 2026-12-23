@@ -492,7 +492,9 @@ body.show-arq #arqToggle{ color:var(--gold-bright) !important; }
 .trio-today{display:grid;gap:6px}
 .oc-t{width:100%;table-layout:fixed}.oc-t td,.oc-t th{text-align:center!important;white-space:nowrap}.oc-t th:first-child{width:34%}.oc-t td:first-child,.oc-t th:first-child{text-align:left!important;white-space:normal;min-width:170px}
 .oc-t .oc-y{color:#3fb950;font-weight:800}.oc-t .oc-p{color:#e3b341;font-weight:800}.oc-t .oc-n{opacity:.35}
-.oc-t th.oc-civ{color:#58a6ff}.oc-t tr.oc-q td{font-size:10.5px!important;opacity:.75;white-space:normal}
+.oc-t th.oc-civ{color:#58a6ff}.oc-vs th:nth-child(2),.oc-vs th:nth-child(3){width:14%}.oc-vs th:nth-child(4){width:18%}.oc-vs td:first-child{white-space:normal}
+.oc-t .oc-both{color:#3fb950;font-size:11px;font-weight:700}.oc-t .oc-part{color:#e3b341;font-size:11px;font-weight:700}.oc-t .oc-only{font-size:11px;opacity:.7}
+.oc-t tr.oc-q td{font-size:10.5px!important;opacity:.75;white-space:normal}
 .trio-b{display:flex;gap:10px;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:44px}
 .trio-b.ok{border-color:#3fb950;background:rgba(63,185,80,.08)}.trio-b.ok .trio-bt b{text-decoration:line-through;opacity:.7}
 .trio-b input{width:20px;height:20px;accent-color:#3fb950;flex:none}
@@ -2894,44 +2896,67 @@ const OUT = {
     ]}
   ]
 };
+// Versus direto Extremoz × Engenheiro CG: [tópico, Extremoz, CG Eng] · 2 = cai, 1 = em parte, 0 = não cai
+const OUT_VS = [
+  { g:'Língua Portuguesa', s:['Língua Portuguesa'], pe:'10 q × 1,5 = 15 pts (19%)', pc:'10 q × 1 = 10 pts (17%)', l:[
+    ['Interpretação de textos',2,2],['Coesão, referenciação e conectores',2,2],['Ortografia e acentuação',2,2],['Pontuação',2,2],
+    ['Classes de palavras',2,2],['Coordenação e subordinação',2,2],['Concordância verbal e nominal',2,2],['Regência verbal e nominal',2,2],
+    ['Colocação pronominal',2,2],['Significação das palavras',2,2],['Tipos e gêneros textuais',2,1],['Tempos e modos verbais',1,2],
+    ['Crase',2,0],['Variação linguística',2,0],['Figuras de linguagem',2,0],['Reescrita e equivalência de estruturas',0,2],['Formação de palavras e flexão',0,2] ]},
+  { g:'Informática', s:['Informática (Guarda Municipal)'], pe:'5 q × 1 = 5 pts (6%)', pc:'5 q × 1 = 5 pts (8%)', l:[
+    ['Pastas, arquivos, extensões e atalhos',2,2],['Editor de textos',2,2],['Planilhas (fórmulas, filtros, gráficos)',2,2],['Apresentações',2,0],
+    ['Internet, navegação e e-mail',2,2],['Nuvem e compartilhamento',2,2],['Segurança: malware, phishing, backup, senhas',2,2],
+    ['Hardware e periféricos',2,2],['Windows e Linux',1,2],['Macros e dados externos em planilha',0,2],['Reuniões online (Teams, Meet, Zoom)',0,2],
+    ['Redes (Extremoz: redes locais e falhas · CG: redes estruturadas de dados e voz)',2,1] ]},
+  { g:'Ética, administração e leis gerais', s:['Ética no Serviço Público'], pe:'dentro dos 10 pts de Conhecimentos Gerais', pc:'3 q = 3 pts (5%)', l:[
+    ['Ética no serviço público e cidadania',2,2],['Princípios da Administração (legalidade, impessoalidade, moralidade, publicidade, eficiência)',2,2],
+    ['Lei Orgânica do município (cada um a sua)',2,2],['Estatuto dos servidores (Extremoz, Lei 305/1997)',2,0],['LGPD (Lei 13.709/2018)',0,2],['Lei de Acesso à Informação (Lei 12.527/2011)',0,2],
+    ['Sustentabilidade, saneamento e resíduos sólidos',2,0] ]},
+  { g:'Conhecimentos locais', s:[], pe:'dentro dos 10 pts de Conhecimentos Gerais', pc:'3 q = 3 pts (5%)', l:[
+    ['História, geografia e cultura do município',2,2],['Atualidades',2,0] ]},
+  { g:'Específicas (onde está a nota)', s:[], pe:'25 q × 2 = 50 pts (62,5%) + discursiva 20', pc:'20 q × 2 = 40 pts (67%)', l:[
+    ['Arquitetura de computadores, SO e laboratório',2,0],['Pensamento computacional, algoritmos e programação em blocos',2,0],['LDB, ECA e BNCC; planejamento e avaliação',2,0],
+    ['Instalações de baixa e média tensão, demanda, fator de potência',0,2],['Iluminação, SPDA, alarme de incêndio',0,2],['NBR 5410, 5419, 14039 e NR-10',0,2],
+    ['Orçamento: quantitativos, BDI, cronograma físico-financeiro',0,2],['Lei 14.133/2021, Lei 5.194/1966, ética do CONFEA e ART',0,2] ]}
+];
 function renderOutros(){
   currentView='outros'; tabsNav.style.display='flex'; setActiveTab('outros');
   const fmt = d => d.split('-').reverse().join('/');
-  const perf = subjs => { const st=atkStats(subjs); if(st.a){ const cl=st.pct>=75?'ok':st.pct>=60?'mid':'red'; return `<span class="tag ${cl}">${st.pct}% em ${st.a}</span>`; } return st.tot?`<span style="opacity:.6;font-size:11px">0 de ${st.tot} feitas</span>`:''; };
-  const go = (subjs,lbl) => `<button class="btn trio-go" data-s="${encodeURIComponent(JSON.stringify(subjs))}">${lbl||'Praticar'}</button>`;
-  const days = OUT.provas.concat([{k:'GCMCG',nome:'GCM-CG',data:'2027-02-28'}]).map(p=>{ const n=_daysTo(p.data); return `<div class="trio-cd"><b>${p.k==='EXT'?'Extremoz':p.k==='CGE'?'CG Engenheiro':'GCM-CG (polícia)'}</b><span>${fmt(p.data)}</span><em>${n===null?'':n>0?'faltam '+n+' dias':n===0?'é hoje':'prova feita'}</em></div>`; }).join('');
-  const rows = [['Banca','banca'],['Data e turno',p=>fmt(p.data)+', '+p.turno],['Objetiva','obj'],['Distribuição','pesos'],['Para passar','minimo'],['Discursiva','disc'],['Títulos','tit'],['Vagas','vagas'],['Salário','sal'],['Inscrições','insc'],['Requisito','req'],['Específicas','esp']];
+  const perf = subjs => { if(!subjs.length) return ''; const st=atkStats(subjs); if(st.a){ const cl=st.pct>=75?'ok':st.pct>=60?'mid':'red'; return `<span class="tag ${cl}">${st.pct}% em ${st.a}</span>`; } return st.tot?`<span style="opacity:.6;font-size:11px">0 de ${st.tot} feitas</span>`:''; };
+  const go = (subjs,lbl) => subjs.length?`<button class="btn trio-go" data-s="${encodeURIComponent(JSON.stringify(subjs))}">${lbl||'Praticar'}</button>`:'';
+  const days = OUT.provas.map(p=>{ const n=_daysTo(p.data); return `<div class="trio-cd"><b>${p.k==='EXT'?'Professor de Informática · Extremoz':'Engenheiro Eletricista · Campina Grande'}</b><span>${fmt(p.data)}</span><em>${n===null?'':n>0?'faltam '+n+' dias':n===0?'é hoje':'prova feita'}</em></div>`; }).join('');
+  const rows = [['Banca','banca'],['Data e turno',p=>fmt(p.data)+', '+p.turno],['Objetiva','obj'],['Distribuição','pesos'],['Para passar','minimo'],['Discursiva','disc'],['Títulos','tit'],['Vagas','vagas'],['Salário','sal'],['Inscrições','insc'],['Requisito','req']];
   const tab = `<div style="overflow-x:auto"><table class="trio-t"><thead><tr><th></th>${OUT.provas.map(p=>`<th>${p.nome}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${OUT.provas.map(p=>`<td>${typeof r[1]==='function'?r[1](p):p[r[1]]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const cell = ch => ch==='✓'?'<td class="oc-y">✓</td>':ch==='~'?'<td class="oc-p" title="cai em parte ou implícito">≈</td>':'<td class="oc-n">·</td>';
-  const head = `<tr><th>Tópico</th>${OUT.cols.map(c=>`<th class="${['EXT','CGE'].includes(c)?'oc-civ':''}">${OUT.lab[c]}</th>`).join('')}</tr>`;
-  const mat = OUT.grupos.map(G=>{
+  const sym = v => v===2?'<td class="oc-y">✓</td>':v===1?'<td class="oc-p" title="cai em parte">≈</td>':'<td class="oc-n">·</td>';
+  const ver = (a,b) => a&&b ? (a===2&&b===2?'<td class="oc-both">estuda 1 vez</td>':'<td class="oc-part">quase igual</td>') : (a?'<td class="oc-only">só Extremoz</td>':'<td class="oc-only">só CG</td>');
+  let tc=0, tt=0;
+  const vs = OUT_VS.map(G=>{ const c=G.l.filter(l=>l[1]&&l[2]).length; tc+=c; tt+=G.l.length;
+    return `<div class="trio-n"><div class="trio-nh"><b>${G.g}</b><span class="tag">${c} de ${G.l.length} em comum</span>${perf(G.s)}${go(G.s)}</div>
+    <div style="overflow-x:auto"><table class="trio-t oc-t oc-vs"><thead><tr><th>Tópico</th><th class="oc-civ">Extremoz</th><th class="oc-civ">CG Eng.</th><th>Veredito</th></tr>
+    <tr class="oc-q"><td>Quanto vale</td><td>${G.pe}</td><td>${G.pc}</td><td></td></tr></thead><tbody>
+    ${G.l.map(l=>`<tr><td>${l[0]}</td>${sym(l[1])}${sym(l[2])}${ver(l[1],l[2])}</tr>`).join('')}</tbody></table></div></div>`; }).join('');
+  const ponte = OUT.grupos.filter(G=>/Portuguesa|Matem/.test(G.g)).map(G=>{
     const cont = OUT.cols.map((c,i)=>G.linhas.filter(l=>[...l[1]][i]==='✓').length);
-    return `<div class="trio-n"><div class="trio-nh"><b>${G.g}</b>${perf(G.s)}${go(G.s)}</div>
-    <div style="overflow-x:auto"><table class="trio-t oc-t"><thead>${head}<tr class="oc-q"><td>Peso na prova</td>${OUT.cols.map(c=>`<td>${G.q[c]||''}</td>`).join('')}</tr></thead><tbody>
-    ${G.linhas.map(l=>`<tr><td>${l[0]}</td>${[...l[1]].map(cell).join('')}</tr>`).join('')}
-    <tr class="me"><td>Tópicos que caem</td>${cont.map(n=>`<td>${n}/${G.linhas.length}</td>`).join('')}</tr></tbody></table></div></div>`; }).join('');
+    const cell = ch => ch==='✓'?'<td class="oc-y">✓</td>':ch==='~'?'<td class="oc-p">≈</td>':'<td class="oc-n">·</td>';
+    return `<div class="trio-n"><div class="trio-nh"><b>${G.g}</b></div><div style="overflow-x:auto"><table class="trio-t oc-t"><thead><tr><th>Tópico</th>${OUT.cols.map(c=>`<th class="${['EXT','CGE'].includes(c)?'oc-civ':''}">${OUT.lab[c]}</th>`).join('')}</tr></thead><tbody>
+    ${G.linhas.map(l=>`<tr><td>${l[0]}</td>${[...l[1]].map(cell).join('')}</tr>`).join('')}<tr class="me"><td>Tópicos que caem</td>${cont.map(n=>`<td>${n}/${G.linhas.length}</td>`).join('')}</tr></tbody></table></div></div>`; }).join('');
   app.innerHTML = `<div class="card atk trio"><div class="card-pad">
-    <div class="eyebrow">🧭 Fora da polícia</div><h2 class="section-title">Professor de Informática (Extremoz) × Engenheiro Eletricista (Campina Grande)</h2>
-    <p style="font-size:13px;line-height:1.55;opacity:.9">Aba separada: estes dois não entram no plano diário das 4 provas policiais. A comparação abaixo mostra o que é comum a eles e às provas policiais (GCM-CG, PMAL, PCPE e PPPE), para você não estudar a mesma coisa duas vezes.</p>
+    <div class="eyebrow">🧭 Fora da polícia</div><h2 class="section-title">Professor de Informática (Extremoz) × Engenheiro Eletricista Projetista (Campina Grande)</h2>
+    <p style="font-size:13px;line-height:1.55;opacity:.9">Paralelo direto entre as duas provas civis, separado das trilhas policiais. Bancas diferentes (Instituto Seleção × IDECAN), mas a parte geral é parecida: dá para estudar uma vez só e aproveitar nas duas.</p>
     <div class="trio-cds">${days}</div>
-    <div class="trio-n" style="border-left-color:#FF8A8E"><div class="trio-nh"><b>⚠️ 28/02: Extremoz e GCM de Campina Grande no mesmo dia</b></div>
-      <div class="trio-c">Extremoz deve ser de manhã (8h às 12h30). A GCM-CG foi marcada para a manhã na retificação anterior, e o turno novo sai com os locais em 19/02. Se as duas ficarem de manhã, não dá para fazer as duas: são cerca de 200 km entre Extremoz e Campina Grande. <b>Você precisa escolher antes de 08/01</b>, quando fecham as inscrições de Extremoz (as da GCM-CG vão até 20/01).</div>
-      <div class="trio-x">Para comparar: Extremoz paga R$ 5.130,63, fica do lado de Natal e cobra exatamente o que você ensina (algoritmos, redes, hardware), mas tem só 4 vagas. A GCM-CG paga R$ 3.242 com a GEAT, tem 30 vagas, TAF e fica a cerca de 3 h de estrada.</div>
-      <div class="trio-x">⚠️ <b>Confira o requisito de Extremoz antes de pagar a taxa:</b> licenciatura em Informática ou Computação, ou graduação em TI com formação pedagógica. Engenharia Elétrica e uma especialização em Desenvolvimento Web, sozinhas, provavelmente não atendem.</div></div>
-    <div class="trio-n" style="border-left-color:#58a6ff"><div class="trio-nh"><b>20/02: Engenheiro de Campina Grande</b></div>
-      <div class="trio-c">É num sábado, 8 dias antes da GCM-CG. A parte geral do Engenheiro é praticamente a mesma da GCM-CG, porque a banca e o anexo são os mesmos: Português com o mesmo conteúdo, História de Campina Grande e Legislação e Ética (Lei Orgânica, LGPD e LAI). Só Informática (5 questões) é extra, e Raciocínio Lógico não cai no nível superior.</div>
-      <div class="trio-x">⚠️ O quadro do nível superior soma 41 questões (10 + 5 + 3 + 3 + 20), mas o edital fecha em 40 questões e 60 pontos. Uma das disciplinas gerais deve ter 2 questões. Confira na próxima retificação.</div></div>
+    <div class="trio-n" style="border-left-color:#3fb950"><div class="trio-nh"><b>Resumo do versus: ${tc} de ${tt} tópicos em comum</b></div>
+      <div class="trio-c"><b>Comum (estude uma vez):</b> quase todo o Português, a Informática básica (arquivos, editor, planilhas, internet, nuvem, segurança, hardware), ética no serviço público, princípios da Administração e a lógica de "Lei Orgânica + história do município" (cada um com a sua cidade).<br>
+      <b>Só Extremoz:</b> crase, variação linguística e figuras de linguagem; Estatuto dos servidores; atualidades e sustentabilidade; <b>discursiva de 15 a 25 linhas</b> e títulos.<br>
+      <b>Só Campina Grande:</b> reescrita e formação de palavras; Linux, macros e reuniões online; LGPD e Lei de Acesso à Informação.<br>
+      <b>As específicas não se cruzam</b> (pedagogia e computação × instalações e normas elétricas) e valem mais de 60% da nota nas duas. É aí que cada prova se decide.</div>
+      <div class="trio-x">Ordem sugerida: CG é primeiro (20/02). Até lá, núcleo comum + específicas de engenharia (revisão de normas, você já usa no trabalho). De 21 a 27/02, Extremoz: LDB, ECA, BNCC, os 3 tópicos de Português que só caem lá e um treino de discursiva por dia.</div>
+      <div class="trio-x">⚠️ Antes de pagar Extremoz (até 08/01): confira se sua formação atende ao requisito (licenciatura em Informática ou Computação, ou graduação em TI com formação pedagógica).</div></div>
     <h3>1 · Formato lado a lado</h3>${tab}
-    <h3>2 · Versus por assunto: o que cai em cada prova</h3>
-    <p style="font-size:12px;opacity:.8">✓ cai · ≈ cai em parte ou está implícito · ponto apagado: não está no edital. As colunas em azul são as provas fora da polícia. O botão "Praticar" usa as questões que já estão no site.</p>
-    ${mat}
-    <h3>3 · Leitura crítica</h3>
-    <div class="trio-n"><div class="trio-c">
-    <b>Português é o elo entre todas as provas.</b> Os itens centrais caem em todas: interpretação, coesão, pontuação, concordância, coordenação e subordinação, colocação pronominal e significação. O Português do Cebraspe (PMAL, PCPE e PPPE) é o mais exigente e prepara para as outras. Em Extremoz faltam só dois itens: variação linguística e figuras de linguagem. Lá, Português vale 1,5 ponto por questão, então pesa mais que Informática e que Conhecimentos Gerais.<br><br>
-    <b>Matemática e Raciocínio Lógico não caem nas duas provas fora da polícia.</b> O tempo de RL só rende para a GCM-CG, a PMAL e a PCPE.<br><br>
-    <b>O que decide as duas provas são as específicas.</b> Em Extremoz, as específicas valem 50 dos 80 pontos (62,5%). No Engenheiro, valem 40 dos 60 (67%). Nas gerais, o objetivo é não zerar nenhuma disciplina, porque cada uma exige ao menos 1 acerto. Nas duas, as específicas são o que você já faz no trabalho e em sala de aula. Por isso, reserve o tempo para revisar normas (NBR 5410, NBR 5419, NR-10) e a parte pedagógica (LDB, ECA, BNCC), não para aprender assunto novo.<br><br>
-    <b>Pontes inesperadas:</b> o ECA cai em Extremoz, na GCM-CG, na PMAL e na PPPE. A LGPD cai no Engenheiro, na GCM-CG e na PPPE. Lei Orgânica, LAI e História de Campina Grande servem igualmente à GCM-CG e ao Engenheiro.
-    </div></div>
+    <h3>2 · Versus por matéria</h3>
+    <p style="font-size:12px;opacity:.8">✓ cai · ≈ cai em parte · ponto apagado: não cai. "Praticar" usa as questões que já estão no site.</p>
+    ${vs}
+    <details class="trio-n" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Extra: ponte com as provas policiais (Português e Matemática)</summary>
+      <p style="font-size:12px;opacity:.8;margin:6px 0">Só para ver o que o estudo das provas policiais já cobre. Matemática e Raciocínio Lógico não caem em nenhuma das duas provas civis. Em 28/02, Extremoz cai no mesmo dia da GCM de Campina Grande (aviso na agenda).</p>${ponte}</details>
   </div></div>`;
   app.querySelectorAll('.trio-go').forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); renderSetup(JSON.parse(decodeURIComponent(b.dataset.s))); });
 }
