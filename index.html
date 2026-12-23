@@ -498,13 +498,18 @@ body.show-arq #arqToggle{ color:var(--gold-bright) !important; }
 .trio-b .btn{padding:4px 10px;font-size:12px}
 .k-GCMCG{background:#f0a23b}
 
-.sim-layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
+.sim-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
 .sim-main{min-width:0}
-.sim-card{position:sticky;top:96px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(16,16,19,.88);padding:10px;max-height:min(520px,calc(100vh - 120px));display:flex;flex-direction:column}
+.sim-card{position:sticky;top:96px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(16,16,19,.88);padding:10px;max-height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column}
 .sim-card .sc-head b{font-size:13px}
 .sc-tot{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px;font:700 11px 'IBM Plex Mono',monospace}
 .sc-tot span{padding:2px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
 .sc-tot .c{color:#7fb3ff;border-color:#4a7fd0}.sc-tot .e{color:#ff9a9a;border-color:#c25a5a}.sc-tot .bl{color:#bbb}.sc-tot .m{color:#7fb3ff}
+.sc-seg{border-left:3px solid var(--sc);padding:4px 0 2px 7px;margin:0 0 8px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 10%,transparent),transparent 60%);border-radius:0 6px 6px 0}
+.sc-seg-h{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:1px}.sc-seg-h i{width:9px;height:9px;border-radius:50%;background:var(--sc);flex:none}.sc-seg-h b{flex:1;color:var(--sc)}.sc-seg-h span{font:700 10px 'IBM Plex Mono',monospace;opacity:.7}
+.sc-seg-c{font:600 10.5px 'IBM Plex Mono',monospace;opacity:.85;margin:0 0 4px 15px}.sc-seg-c em{font-style:normal;opacity:.6}
+.sc-leg{display:flex;flex-wrap:wrap;gap:3px 8px;margin:6px 0 4px}.sc-leg a{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#ddd;text-decoration:none}.sc-leg a i{width:8px;height:8px;border-radius:2px;background:var(--sc)}.sc-leg small{opacity:.55;font-family:'IBM Plex Mono',monospace}
+.sim-card .sc-blk{grid-template-columns:38px 1fr}
 .sc-note{font-size:10.5px;opacity:.6;margin-bottom:6px}
 .sc-grid{overflow:auto;padding-right:2px}
 .sc-blk{display:grid;grid-template-columns:44px 1fr;gap:6px;align-items:center;margin:0 0 5px}
@@ -4389,18 +4394,26 @@ function fmtSimTime(ms){
 function simCardHTML(){
   let c=0,e=0,b=0,a=0;
   const isMCsim = simOrder.some(id=>{ const it=findQuestion(id); return it && Array.isArray(it.options); });
-  const blocks=[];
-  for(let i=0;i<simOrder.length;i+=5){
-    const cells=simOrder.slice(i,i+5).map((qid,k)=>{
-      const pos=i+k, v=simAnswers[qid];
-      let cls='bl', t='—';
-      if(v==='Certo'){ cls='c'; t='C'; c++; } else if(v==='Errado'){ cls='e'; t='E'; e++; } else if(v!==undefined){ cls='m'; t=v; a++; } else b++;
-      return `<button class="sc-cell ${cls}${pos===simIndex?' cur':''}" data-goto="${pos}" title="Questão ${pos+1}: ${v===undefined?'em branco':v}"><span>${pos+1}</span><b>${t}</b></button>`;
-    }).join('');
-    blocks.push(`<div class="sc-blk"><div class="sc-lbl">${String(i+1).padStart(2,'0')}–${String(Math.min(i+5,simOrder.length)).padStart(2,'0')}</div><div class="sc-row">${cells}</div></div>`);
-  }
-  return `<aside class="sim-card"><div class="sc-head"><b>📋 Cartão-resposta</b><div class="sc-tot">${isMCsim?`<span class="m">${a} marcadas</span>`:`<span class="c">C ${c}</span><span class="e">E ${e}</span>`}<span class="bl">Branco ${b}</span></div><div class="sc-note">Toque num número para ir à questão. Gravado automaticamente.</div></div><div class="sc-grid">${blocks.join('')}</div></aside>`;
+  const PAL=['#e6a23c','#7fb3ff','#8fd694','#ff8fb1','#c39bff','#5fd0c9','#ffd166','#ff9a62','#a3b6c9','#d4e157','#f48fb1','#80cbc4'];
+  const short=t=>(t||'').replace(/\s*—\s*PMAL$/,'').replace(' (Guarda Municipal)','').replace('Conhecimentos do Estado de Alagoas','Alagoas').replace('Legislação Específica','Legislação').replace('Matemática Financeira','Matemática');
+  // segmentos consecutivos da mesma matéria
+  const segs=[]; simOrder.forEach((qid,pos)=>{ const it=findQuestion(qid)||{}; const sub=it.subject||'—'; const last=segs[segs.length-1]; if(last && last.sub===sub) last.end=pos; else segs.push({sub, start:pos, end:pos}); });
+  const colorOf={}; let ci=0; segs.forEach(g=>{ if(!(g.sub in colorOf)) colorOf[g.sub]=PAL[ci++%PAL.length]; });
+  const cell=(qid,pos)=>{ const v=simAnswers[qid]; let cls='bl', t='—';
+    if(v==='Certo'){ cls='c'; t='C'; } else if(v==='Errado'){ cls='e'; t='E'; } else if(v!==undefined){ cls='m'; t=v; }
+    return `<button class="sc-cell ${cls}${pos===simIndex?' cur':''}" data-goto="${pos}" title="Questão ${pos+1}: ${v===undefined?'em branco':v}"><span>${pos+1}</span><b>${t}</b></button>`; };
+  const html=segs.map(g=>{
+    let gc=0,ge=0,gb=0,ga=0; const rows=[];
+    for(let i=g.start;i<=g.end;i+=5){ const end=Math.min(i+4,g.end); const cells=[];
+      for(let k=i;k<=end;k++){ const v=simAnswers[simOrder[k]]; if(v==='Certo'){gc++;c++;} else if(v==='Errado'){ge++;e++;} else if(v!==undefined){ga++;a++;} else {gb++;b++;} cells.push(cell(simOrder[k],k)); }
+      rows.push(`<div class="sc-blk"><div class="sc-lbl">${String(i+1).padStart(2,'0')}–${String(end+1).padStart(2,'0')}</div><div class="sc-row">${cells.join('')}</div></div>`); }
+    const col=colorOf[g.sub], n=g.end-g.start+1;
+    return `<div class="sc-seg" style="--sc:${col}"><div class="sc-seg-h"><i></i><b>${short(g.sub)}</b><span>${g.start+1}–${g.end+1}</span></div><div class="sc-seg-c">${isMCsim?`${ga}/${n} marcadas`:`C ${gc} · E ${ge} · branco ${gb}`} <em>(${n-gb} de ${n} respondidas)</em></div>${rows.join('')}</div>`;
+  }).join('');
+  const legend = segs.length>1 ? `<div class="sc-leg">${segs.map(g=>`<a href="#" data-goto-seg="${g.start}" style="--sc:${colorOf[g.sub]}"><i></i>${short(g.sub)} <small>${g.start+1}–${g.end+1}</small></a>`).join('')}</div>` : '';
+  return `<aside class="sim-card"><div class="sc-head"><b>📋 Cartão-resposta</b><div class="sc-tot">${isMCsim?`<span class="m">${a} marcadas</span>`:`<span class="c">C ${c}</span><span class="e">E ${e}</span>`}<span class="bl">Branco ${b}</span></div>${legend}<div class="sc-note">Toque num número (ou numa matéria da legenda) para ir até lá. Gravado automaticamente.</div></div><div class="sc-grid">${html}</div></aside>`;
 }
+
 function renderSimuladoQuestion(){
   currentView = 'simulado-run';
   const id = simOrder[simIndex];
@@ -4468,6 +4481,7 @@ function renderSimuladoQuestion(){
   renderMath(app);
   saveSimState();
   app.querySelectorAll('.sc-cell').forEach(c=>c.addEventListener('click',()=>{ if(simPausedAt) return; simIndex=+c.dataset.goto; renderSimuladoQuestion(); }));
+  app.querySelectorAll('[data-goto-seg]').forEach(l=>l.addEventListener('click',ev=>{ ev.preventDefault(); if(simPausedAt) return; simIndex=+l.dataset.gotoSeg; renderSimuladoQuestion(); }));
   try{ const cur=app.querySelector('.sc-cell.cur'); const box=app.querySelector('.sim-card .sc-grid'); if(cur&&box){ const r=cur.offsetTop-box.offsetTop; if(r<box.scrollTop||r>box.scrollTop+box.clientHeight-40) box.scrollTop=r-80; } }catch(e){}
   simFinishArmed = false;
   startSimTimer();
