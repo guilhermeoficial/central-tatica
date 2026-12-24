@@ -582,6 +582,7 @@ body.show-arq #arqToggle{ color:var(--gold-bright) !important; }
   <button data-tab="redacao">✍️ Redação</button>
   <button data-tab="trio">🎯 Estratégia 4 provas</button>
   <button data-tab="outros">🧭 Fora da polícia</button>
+  <button data-tab="leis">📚 Leis</button>
 </nav>
 
 <div id="concursoInfo"></div>
@@ -2805,7 +2806,7 @@ function planoOverallStats(){
 
 // ============ NAVEGAÇÃO ============
 function setActiveTab(tab){
-  document.body.classList.toggle('cmp-wide', tab==='comparar' || tab==='trio' || tab==='outros');
+  document.body.classList.toggle('cmp-wide', tab==='comparar' || tab==='trio' || tab==='outros' || tab==='leis');
   tabsNav.querySelectorAll('button').forEach(b=>{
     b.classList.toggle('active', b.getAttribute('data-tab') === tab);
   });
@@ -2825,7 +2826,186 @@ tabsNav.addEventListener('click', (e)=>{
   if(tab === 'redacao' && window.renderRedacao) window.renderRedacao();
   if(tab === 'trio') renderTrio();
   if(tab === 'outros') renderOutros();
+  if(tab === 'leis') renderLeis();
 });
+
+// ============ VIEW: BIBLIOTECA DE LEIS (letra da lei em formato de livro) ============
+const LEIS_LIST=[
+  {k:'cf',n:'Constituição Federal',s:'CF/1988 + ADCT'},
+  {k:'cp',n:'Código Penal',s:'Decreto-Lei 2.848/1940'},
+  {k:'cpp',n:'Código de Processo Penal',s:'Decreto-Lei 3.689/1941'},
+  {k:'cpm',n:'Código Penal Militar',s:'Decreto-Lei 1.001/1969'},
+  {k:'cppm',n:'Código de Processo Penal Militar',s:'Decreto-Lei 1.002/1969'}
+];
+const LX={cache:{},cur:null,page:0,hits:null,q:'',flash:null};
+const LXK='ct_leis_v1';
+function lxState(){ try{ return JSON.parse(localStorage.getItem(LXK)||'{}')||{}; }catch(e){ return {}; } }
+function lxSave(s){ try{ localStorage.setItem(LXK,JSON.stringify(s)); }catch(e){} }
+const lxNorm=s=>String(s).replace(/<[^>]+>/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function lxPaginate(d){
+  const pages=[];let cur=[],len=0;const artPage={},headPage=[];
+  d.b.forEach((b,i)=>{
+    const t=b[1].replace(/<[^>]+>/g,'').length;
+    const boundary=b[0]==='a'||b[0]==='r'||b[0][0]==='h';
+    const prevR=i>0&&d.b[i-1][0]==='r'&&b[0]==='a';
+    if(cur.length&&((len>2600&&boundary&&!prevR)||len>6500)){pages.push(cur);cur=[];len=0;}
+    cur.push(i);len+=t+40;
+  });
+  if(cur.length)pages.push(cur);
+  pages.forEach((p,pi)=>p.forEach(i=>{const b=d.b[i];if(b[0]==='a'&&artPage[b[2]]==null)artPage[b[2]]=pi;if(b[0][0]==='h')headPage.push([b[0],b[1],pi,i]);}));
+  d.pages=pages;d.artPage=artPage;d.heads=headPage;
+  const owner=[];let last=null;d.b.forEach((b,i)=>{if(b[0]==='a')last=b[2];if(b[0][0]==='h')last=null;owner[i]=(b[0]==='r'&&d.b[i+1]&&d.b[i+1][0]==='a')?d.b[i+1][2]:last;});d.owner=owner;
+  d.nb=d.b.map(b=>lxNorm(b[1]));
+}
+async function lxLoad(k){
+  if(LX.cache[k])return LX.cache[k];
+  const r=await fetch('leis/'+k+'.json',{cache:'force-cache'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();lxPaginate(d);LX.cache[k]=d;return d;
+}
+function renderLeis(){
+  currentView='leis'; tabsNav.style.display='flex'; setActiveTab('leis');
+  const st=lxState();
+  app.innerHTML=`<style>
+  .lx{max-width:1100px;margin:0 auto}
+  .lx-shelf{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .lx-book{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--bone);cursor:pointer;text-align:left;font:inherit;min-height:48px}
+  .lx-book small{display:block;color:var(--bone-dim);font-size:11px}
+  .lx-book.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+  .lx-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .lx-bar input{flex:1;min-width:220px;background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;color:var(--bone);padding:10px 12px;font:inherit;font-size:15px}
+  .lx-btn{background:var(--card-alt);border:1px solid var(--line);color:var(--bone);border-radius:8px;padding:9px 12px;cursor:pointer;font:inherit;font-size:13px;min-height:40px}
+  .lx-btn:disabled{opacity:.35;cursor:default}
+  .lx-wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px}
+  @media(max-width:820px){.lx-wrap{grid-template-columns:1fr}.lx-side{max-height:260px}}
+  .lx-side{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:78vh;overflow:auto;font-size:12.5px}
+  .lx-side h4{margin:4px 0 6px;color:var(--gold);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .lx-toc a{display:block;color:var(--bone-soft);text-decoration:none;padding:4px 6px;border-radius:6px;cursor:pointer;line-height:1.3}
+  .lx-toc a:hover{background:var(--card-alt);color:var(--bone)}
+  .lx-toc a.h1,.lx-toc a.h2{color:var(--bone);font-weight:700}.lx-toc a.h3{padding-left:14px}.lx-toc a.h4{padding-left:24px}.lx-toc a.h5{padding-left:34px;font-size:11.5px}
+  .lx-toc a.cur{background:var(--card-alt);color:var(--gold-bright)}
+  .lx-page{background:#f6f1e4;color:#1d1a14;border-radius:6px;padding:34px 38px 26px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:Georgia,'Times New Roman',serif;line-height:1.62;min-height:60vh;position:relative}
+  @media(max-width:600px){.lx-page{padding:22px 18px}}
+  .lx-page p{margin:0 0 .55em;text-align:justify;hyphens:auto}
+  .lx-page .lh1,.lx-page .lh2{text-align:center;font-weight:700;font-size:1.12em;margin:.9em 0 .5em;letter-spacing:.02em}
+  .lx-page .lh3,.lx-page .lh4,.lx-page .lh5{text-align:center;font-weight:700;margin:.8em 0 .4em;font-size:.98em}
+  .lx-page .lr{font-weight:700;margin:.9em 0 .2em;font-size:.95em}
+  .lx-page .la{margin-top:.75em;position:relative}
+  .lx-page .ln{font-size:.85em;color:#5d5546;border-left:3px solid #c9b98f;padding-left:10px}
+  .lx-page i{color:#6b6252;font-size:.9em}
+  .lx-page mark{background:#ffe27a;color:inherit;padding:0 1px}
+  .lx-page .flash{animation:lxf 2.4s ease-out}
+  @keyframes lxf{0%{background:#ffe27a}100%{background:transparent}}
+  .lx-star{border:0;background:none;cursor:pointer;color:#b8a77a;font-size:15px;padding:0 4px;vertical-align:baseline}
+  .lx-star.on{color:#c48a00}
+  .lx-foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:10px;border-top:1px solid #d8cdb2;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#6b6252}
+  .lx-nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
+  .lx-nav input[type=range]{flex:1;accent-color:var(--gold)}
+  .lx-res{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px;max-height:46vh;overflow:auto}
+  .lx-res a{display:block;padding:8px;border-radius:6px;color:var(--bone-soft);cursor:pointer;font-size:13px;border-bottom:1px solid var(--line-soft)}
+  .lx-res a:hover{background:var(--card-alt)}.lx-res a b{color:var(--gold-bright)}
+  .lx-res mark{background:var(--gold-dim);color:var(--bone)}
+  .lx-src{font-size:11px;color:var(--bone-dim);margin:8px 0 0;line-height:1.5}
+  .lx-src a{color:var(--bone-soft)}
+  </style>
+  <div class="lx">
+    <h2 style="margin:0 0 4px">📚 Biblioteca de leis</h2>
+    <p style="margin:0 0 12px;color:var(--bone-dim);font-size:13px">Letra da lei em formato de livro. Digite um número para ir direto ao artigo (ex.: <b>121</b>, <b>art. 5</b>, <b>121-A</b>, <b>adct 2</b>) ou palavras para pesquisar no texto todo.</p>
+    <div class="lx-shelf" id="lxShelf">${LEIS_LIST.map(l=>`<button class="lx-book" data-k="${l.k}">${l.n}<small>${l.s}</small></button>`).join('')}</div>
+    <div id="lxBody"><p style="color:var(--bone-dim)">Escolha um livro acima.</p></div>
+  </div>`;
+  document.getElementById('lxShelf').onclick=e=>{const b=e.target.closest('[data-k]');if(b)lxOpen(b.dataset.k);};
+  lxOpen(st.lastLaw||'cf');
+}
+async function lxOpen(k,opts){
+  const body=document.getElementById('lxBody');if(!body)return;
+  document.querySelectorAll('.lx-book').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  body.innerHTML='<p style="color:var(--bone-dim)">Carregando o texto…</p>';
+  let d;try{d=await lxLoad(k);}catch(e){body.innerHTML='<p style="color:var(--danger)">Não consegui carregar o texto agora ('+e.message+'). Verifique a conexão e tente de novo.</p>';return;}
+  const st=lxState();st.lastLaw=k;lxSave(st);
+  LX.cur=d;LX.hits=null;LX.q='';
+  LX.page=(opts&&opts.page!=null)?opts.page:((st.pages||{})[k]||0);
+  if(LX.page>=d.pages.length)LX.page=0;
+  body.innerHTML=`<div class="lx-bar"><input id="lxQ" type="search" placeholder="Ir ao artigo (ex.: 121) ou pesquisar palavras (ex.: legítima defesa)" autocomplete="off">
+    <button class="lx-btn" id="lxGo">Buscar</button>
+    <button class="lx-btn" id="lxFm" title="Diminuir letra">A−</button><button class="lx-btn" id="lxFp" title="Aumentar letra">A+</button>
+    <button class="lx-btn" id="lxFav">★ Marcados</button></div>
+    <div id="lxRes"></div>
+    <div class="lx-wrap"><aside class="lx-side"><h4>Sumário</h4><div class="lx-toc" id="lxToc">${d.heads.map(h=>`<a class="${h[0]}" data-p="${h[2]}">${h[1].replace(/<[^>]+>/g,'')}</a>`).join('')}</div></aside>
+    <section><div class="lx-nav"><button class="lx-btn" id="lxPrev">◀ Página anterior</button><input type="range" id="lxRange" min="1" max="${d.pages.length}" value="${LX.page+1}" aria-label="Ir para a página"><button class="lx-btn" id="lxNext">Próxima página ▶</button></div>
+    <article class="lx-page" id="lxPage"></article>
+    <p class="lx-src">Fonte: texto compilado oficial (${k==='cf'?'Planalto':'Câmara dos Deputados, normas.leg.br'}), obtido em ${d.em.split('-').reverse().join('/')}, via acervo aberto <a href="https://github.com/ctresb/leis" target="_blank" rel="noopener">ctresb/leis</a>. Redações revogadas e tachadas foram omitidas. Para alterações mais recentes, confira em <a href="${k==='cf'?'https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm':d.fonte}" target="_blank" rel="noopener">fonte oficial</a>.</p></section></div>`;
+  const q=document.getElementById('lxQ');
+  document.getElementById('lxGo').onclick=()=>lxSearch(q.value);
+  q.onkeydown=e=>{if(e.key==='Enter')lxSearch(q.value);};
+  document.getElementById('lxPrev').onclick=()=>lxGoPage(LX.page-1);
+  document.getElementById('lxNext').onclick=()=>lxGoPage(LX.page+1);
+  document.getElementById('lxRange').oninput=e=>lxGoPage(+e.target.value-1);
+  document.getElementById('lxToc').onclick=e=>{const a=e.target.closest('[data-p]');if(a)lxGoPage(+a.dataset.p,true);};
+  document.getElementById('lxFm').onclick=()=>lxFont(-1);document.getElementById('lxFp').onclick=()=>lxFont(1);
+  document.getElementById('lxFav').onclick=lxShowFav;
+  document.getElementById('lxPage').onclick=e=>{const s=e.target.closest('[data-star]');if(!s)return;const st=lxState();st.fav=st.fav||{};const L=st.fav[k]=st.fav[k]||[];const a=s.dataset.star;const ix=L.indexOf(a);if(ix>=0)L.splice(ix,1);else L.push(a);lxSave(st);s.classList.toggle('on',ix<0);s.title=ix<0?'Desmarcar':'Marcar este artigo';};
+  if(opts&&opts.art)lxJumpArt(opts.art);else lxRender();
+}
+function lxFont(dl){const st=lxState();st.fs=Math.max(14,Math.min(24,(st.fs||17)+dl));lxSave(st);const p=document.getElementById('lxPage');if(p)p.style.fontSize=st.fs+'px';}
+function lxGoPage(p,top){const d=LX.cur;if(!d)return;LX.page=Math.max(0,Math.min(d.pages.length-1,p));LX.flash=null;lxRender();if(top){const el=document.getElementById('lxPage');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}}
+function lxRender(){
+  const d=LX.cur,el=document.getElementById('lxPage');if(!d||!el)return;
+  const st=lxState();st.pages=st.pages||{};st.pages[d.k]=LX.page;lxSave(st);
+  const fav=((st.fav||{})[d.k])||[];
+  el.style.fontSize=(st.fs||17)+'px';
+  el.innerHTML=d.pages[LX.page].map(i=>{const b=d.b[i],ty=b[0];
+    if(ty==='a')return `<p class="la" id="lxa-${b[2]}" data-i="${i}">${b[1]} <button class="lx-star ${fav.includes(b[2])?'on':''}" data-star="${b[2]}" title="${fav.includes(b[2])?'Desmarcar':'Marcar este artigo'}" aria-label="Marcar artigo">★</button></p>`;
+    if(ty==='r')return `<p class="lr" data-i="${i}">${b[1]}</p>`;
+    if(ty==='n')return `<p class="ln" data-i="${i}">${b[1]}</p>`;
+    if(ty[0]==='h')return `<p class="l${ty}" data-i="${i}">${b[1]}</p>`;
+    return `<p data-i="${i}">${b[1]}</p>`;}).join('')+
+    `<div class="lx-foot"><span>${d.t}</span><span>Página ${LX.page+1} de ${d.pages.length}</span></div>`;
+  const rg=document.getElementById('lxRange');if(rg)rg.value=LX.page+1;
+  document.getElementById('lxPrev').disabled=LX.page===0;document.getElementById('lxNext').disabled=LX.page>=d.pages.length-1;
+  const pi=d.pages[LX.page][0];let curH=-1;d.heads.forEach((h,j)=>{if(h[3]<=pi)curH=j;});
+  document.querySelectorAll('#lxToc a').forEach((a,j)=>a.classList.toggle('cur',j===curH));
+  if(LX.q)lxMark(el,LX.q);
+  if(LX.flash!=null){const t=el.querySelector(`[data-i="${LX.flash}"]`);if(t){t.classList.add('flash');t.scrollIntoView({behavior:'smooth',block:'center'});}}
+}
+function lxMark(root,q){
+  const words=lxNorm(q).split(/\s+/).filter(w=>w.length>2);if(!words.length)return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{if(n.parentNode.closest('.lx-foot,.lx-star'))return;const txt=n.nodeValue,nt=lxNorm(txt);if(nt.length!==txt.length)return;
+    const ranges=[];words.forEach(wd=>{let p=nt.indexOf(wd);while(p>=0){ranges.push([p,p+wd.length]);p=nt.indexOf(wd,p+wd.length);}});
+    if(!ranges.length)return;ranges.sort((a,b)=>a[0]-b[0]);const f=document.createDocumentFragment();let pos=0;
+    ranges.forEach(([a,b])=>{if(a<pos)return;f.appendChild(document.createTextNode(txt.slice(pos,a)));const m=document.createElement('mark');m.textContent=txt.slice(a,b);f.appendChild(m);pos=b;});
+    f.appendChild(document.createTextNode(txt.slice(pos)));n.parentNode.replaceChild(f,n);});
+}
+function lxJumpArt(a){
+  const d=LX.cur;const p=d.artPage[a];if(p==null)return false;
+  LX.page=p;const i=d.b.findIndex(b=>b[0]==='a'&&b[2]===a);LX.flash=i;LX.q='';lxRender();return true;
+}
+function lxSearch(raw){
+  const d=LX.cur,res=document.getElementById('lxRes');if(!d||!res)return;
+  const q=String(raw||'').trim();
+  if(!q){res.innerHTML='';LX.q='';lxRender();return;}
+  const m=q.match(/^(adct\s*)?(art(igo)?\.?\s*)?(\d+)\s*(?:[º°o])?\s*(-?\s*[a-z]{1,2})?$/i);
+  if(m){let a=m[4]+(m[5]?'-'+m[5].replace(/[-\s]/g,'').toUpperCase():'');if(m[1])a='adct-'+a;
+    if(lxJumpArt(a)){res.innerHTML=`<p class="lx-src" style="margin:0 0 8px">Mostrando o art. ${a.replace('adct-','')}${m[1]?' do ADCT':''}.</p>`;return;}
+    res.innerHTML=`<div class="lx-res">Não encontrei o art. ${a.replace('adct-','')} neste livro. Ele pode ter sido revogado ou ter outra numeração.</div>`;return;}
+  const words=lxNorm(q).split(/\s+/).filter(Boolean);
+  const found=[];const seen=new Set();
+  d.nb.forEach((t,i)=>{if(words.every(w=>t.includes(w))){const own=d.owner[i]||('b'+i);if(seen.has(own))return;seen.add(own);found.push(i);}});
+  LX.q=q;
+  const snip=i=>{const raw=d.b[i][1].replace(/<[^>]+>/g,''),nt=lxNorm(raw);let p=nt.indexOf(words[0]);p=Math.max(0,p-70);let s=raw.slice(p,p+220);const esc=s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    return (p>0?'…':'')+esc.replace(new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>')+'…';};
+  res.innerHTML=`<div class="lx-res"><p class="lx-src" style="margin:0 0 6px">${found.length?`${found.length>80?'Mais de 80':found.length} trecho(s) com "${q.replace(/</g,'&lt;')}". Toque para abrir a página.`:`Nada encontrado para "${q.replace(/</g,'&lt;')}". Tente menos palavras ou sem acento.`}</p>${found.slice(0,80).map(i=>{const o=d.owner[i];return `<a data-i="${i}"><b>${o?'Art. '+o.replace('adct-','ADCT ')+' ':''}</b>${snip(i)}</a>`;}).join('')}</div>`;
+  res.querySelector('.lx-res').onclick=e=>{const a=e.target.closest('[data-i]');if(!a)return;const i=+a.dataset.i;LX.page=d.pages.findIndex(p=>p.includes(i));LX.flash=i;lxRender();};
+  if(found.length){const i=found[0];LX.page=d.pages.findIndex(p=>p.includes(i));LX.flash=null;lxRender();}
+}
+function lxShowFav(){
+  const d=LX.cur,res=document.getElementById('lxRes');if(!d||!res)return;
+  const L=((lxState().fav||{})[d.k])||[];
+  res.innerHTML=`<div class="lx-res">${L.length?`<p class="lx-src" style="margin:0 0 6px">Artigos marcados neste livro:</p>`+L.map(a=>`<a data-a="${a}"><b>Art. ${a.replace('adct-','ADCT ')}</b></a>`).join(''):'<p class="lx-src" style="margin:0">Nenhum artigo marcado. Toque na estrela ★ ao lado do número do artigo para marcar.</p>'}</div>`;
+  res.querySelector('.lx-res').onclick=e=>{const a=e.target.closest('[data-a]');if(a)lxJumpArt(a.dataset.a);};
+}
+document.addEventListener('keydown',e=>{if(currentView!=='leis'||!LX.cur)return;if(/input|textarea/i.test((e.target.tagName||'')))return;if(e.key==='ArrowRight')lxGoPage(LX.page+1);if(e.key==='ArrowLeft')lxGoPage(LX.page-1);});
 
 // ============ VIEW: FORA DA POLÍCIA (Extremoz e Campina Grande Engenheiro) ============
 const OUT = {
