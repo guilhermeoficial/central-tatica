@@ -638,6 +638,7 @@ body.show-arq #arqToggle{ color:var(--gold-bright) !important; }
 <div id="syncStatus" style="max-width:720px; margin:0 auto 14px; padding:6px 14px; font-family:'IBM Plex Mono', monospace; font-size:11px; text-align:center; color:var(--bone-dim);"></div>
 
 <nav class="tabs" id="tabsNav" style="display:none;">
+  <button data-tab="musicas">🎵 Músicas</button>
   <button data-tab="erros" id="tabErros" class="tab-erros">🚨 Meus erros<span id="errBadge">0</span></button>
   <button data-tab="edital">Edital</button>
   <button data-tab="cronograma">Cronograma</button>
@@ -2896,6 +2897,7 @@ tabsNav.addEventListener('click', (e)=>{
   if(tab === 'outros') renderOutros();
   if(tab === 'leis') renderLeis();
   if(tab === 'erros') renderErros();
+  if(tab === 'musicas') renderMusicas();
 });
 
 // ============ VIEW: BIBLIOTECA DE LEIS (letra da lei em formato de livro) ============
@@ -3199,6 +3201,412 @@ function renderErros(){
   errAtualizaBadge();
 }
 setTimeout(errAtualizaBadge, 800); setInterval(errAtualizaBadge, 5000);
+
+// ============ VIEW: 🎵 MÚSICAS PARA DECORAR (letras para IA musical + checklist de conferência) ============
+const MUSICAS = [
+{id:'m01', t:'Idades mínimas e MP3.COM', mat:'Constitucional', est:'forró eletrônico animado, voz masculina clara, dicção limpa, refrão chiclete, 120 bpm',
+ letra:`[Refrão]
+Trinta e cinco pra Presidente,
+pro Vice e pro Senador, a mesma idade da gente!
+Trinta é Governador, e o Vice-Governador,
+vinte e um é Deputado, Prefeito e Juiz de Paz, sim senhor!
+E dezoito? Só pra Vereador!
+
+[Verso 1]
+Tá no artigo quatorze, parágrafo terceiro,
+inciso seis, decora isso primeiro.
+Vice-Prefeito também é vinte e um,
+e pra Vereador dezoito, não esquece nenhum!
+
+[Verso 2]
+Agora o cargo que é só de brasileiro nato,
+grava esse som, que é ponto e fato:
+M, P, três, ponto, C, O, M!
+Ministro do Supremo, Presidente e o seu Vice,
+Presidente da Câmara, Presidente do Senado,
+Carreira diplomática, Oficial das Forças Armadas,
+Ministro da Defesa, e acabou o recado!
+
+[Refrão]`,
+ chk:['35 = Presidente, Vice-Presidente e Senador','30 = Governador e Vice-Governador','21 = Deputado (federal, estadual, distrital), Prefeito, Vice-Prefeito e Juiz de Paz','18 = Vereador','Art. 14, § 3º, VI','MP3.COM: Ministro do STF, Presidente e Vice, Presidente da Câmara, Presidente do Senado, Carreira diplomática, Oficial das Forças Armadas, Ministro da Defesa']},
+{id:'m02', t:'Prazos do inquérito', mat:'Processo Penal', est:'funk melody, batida leve, voz feminina afinada, pronúncia clara dos números',
+ letra:`[Refrão]
+Preso dez, solto trinta, é o CPP!
+Polícia Federal: quinze mais quinze pra você!
+Drogas é trinta preso, noventa solto, e pode dobrar,
+Economia popular: dez e dez, não vai errar!
+
+[Verso]
+E no inquérito militar, o IPM,
+vinte dias preso, quarenta solto, presta atenção também:
+no solto ainda prorroga mais vinte,
+e o prazo do preso começa na prisão, entende o requinte!
+
+[Ponte]
+Dez e trinta, quinze e quinze,
+trinta e noventa, dez e dez,
+vinte e quarenta, mais vinte de uma vez!
+
+[Refrão]`,
+ chk:['CPP: 10 preso / 30 solto','PF: 15 + 15 preso / 30 solto','Drogas: 30 preso / 90 solto, podem ser duplicados','Economia popular: 10 / 10','IPM: 20 preso / 40 solto, prorrogável + 20 (solto)']},
+{id:'m03', t:'IDOSO: características do inquérito', mat:'Processo Penal', est:'pagode romântico, cavaquinho, voz masculina suave, coro no refrão',
+ letra:`[Refrão]
+I, D, O, S, O, o inquérito é IDOSO!
+Inquisitivo, Dispensável, Oficial,
+Sigiloso, Oficioso, esse é o bizu total!
+
+[Verso 1]
+É inquisitivo, não tem contraditório,
+é dispensável, o promotor denuncia sem o cartório.
+É oficial, quem conduz é o delegado,
+sigiloso, mas o advogado tem o documentado!
+
+[Verso 2]
+Súmula Vinculante quatorze, o defensor pode ver
+o que já tá nos autos, o resto vai esperar acontecer.
+E o delegado não arquiva, artigo dezessete,
+indisponível pra ele, e escrito, não se esquece!
+
+[Refrão]`,
+ chk:['IDOSO = Inquisitivo, Dispensável, Oficial, Sigiloso, Oficioso','SV 14: defensor acessa o que já está documentado','Art. 17: delegado não arquiva','Também: escrito e indisponível (para o delegado)']},
+{id:'m04', t:'Flagrante: próprio, impróprio e presumido', mat:'Processo Penal', est:'rap nacional, batida boom bap, voz grave e clara, rimas marcadas',
+ letra:`[Verso 1]
+Tá cometendo ou acabou de cometer?
+É flagrante PRÓPRIO, pode escrever!
+Foi PERSEGUIDO logo após o fato?
+IMPRÓPRIO, quase-flagrante, esse é o trato!
+Foi ENCONTRADO logo depois com a arma na mão?
+PRESUMIDO, ou ficto, guarda a lição!
+
+[Refrão]
+Está ou acaba: próprio!
+Perseguido: impróprio!
+Encontrado: presumido!
+Artigo trezentos e dois, tá decidido!
+
+[Verso 2]
+Polícia que induz o crime? É PREPARADO,
+súmula cento e quarenta e cinco: crime impossível, tá errado!
+Polícia que só espera? ESPERADO, é legal.
+Polícia que retarda pra pegar o pessoal?
+É o DIFERIDO, ação controlada, na moral.
+
+[Ponte]
+Vinte e quatro horas pra nota de culpa,
+vinte e quatro pro auto chegar ao juiz, sem desculpa,
+vinte e quatro pra custódia acontecer,
+e avisa juiz, promotor e família, pode crer!
+
+[Refrão]`,
+ chk:['Próprio: está cometendo ou acaba de cometer (art. 302, I e II)','Impróprio: perseguido logo após (III)','Presumido: encontrado logo depois com objetos (IV)','Preparado = crime impossível (Súmula 145 STF)','Esperado = válido; diferido = ação controlada','24 h: nota de culpa, auto ao juiz, audiência de custódia']},
+{id:'m05', t:'Prisão preventiva e temporária', mat:'Processo Penal', est:'sertanejo universitário, violão e sanfona, dupla de vozes masculinas',
+ letra:`[Verso 1]
+Garantia da ordem pública ou econômica,
+conveniência da instrução, aplicação da lei penal, que crônica!
+Com prova do crime e indício de autoria,
+e o perigo da liberdade, é a preventiva do dia!
+
+[Refrão]
+Pena máxima acima de quatro,
+ou reincidente em doloso, é o contrato!
+Violência doméstica pra proteger a mulher,
+e dúvida da identidade, se o juiz quiser!
+
+[Verso 2]
+Mas o juiz não decreta de ofício, não senhor,
+pede o MP, o delegado, o assistente ou o querelante, por favor!
+E a cada noventa dias tem que revisar,
+se não revisar, a prisão vai se ilegalizar!
+
+[Ponte]
+E a temporária, só no inquérito, meu irmão:
+cinco mais cinco na regra,
+trinta mais trinta no hediondo, presta atenção!
+
+[Refrão]`,
+ chk:['Fundamentos: ordem pública, ordem econômica, conveniência da instrução, aplicação da lei penal (art. 312)','Art. 313: pena máxima > 4 anos; reincidente em doloso; violência doméstica; dúvida de identidade','Juiz NÃO decreta de ofício (art. 311)','Revisão a cada 90 dias (art. 316, parágrafo único)','Temporária: 5 + 5; hediondo: 30 + 30']},
+{id:'m06', t:'CPPM: IPM, menagem e deserção', mat:'Processo Penal Militar', est:'marcha militar moderna com batida eletrônica, voz masculina firme, coro tipo tropa',
+ letra:`[Verso 1]
+Delegou o IPM? Tem que ser posto superior,
+se não tiver, o mesmo posto, mas mais antigo, comandante senhor!
+Qualquer pessoa pode prender, o militar deve prender,
+insubmisso, desertor ou flagrante, vai ter que fazer!
+
+[Refrão]
+Menagem até quatro anos de pena, sim!
+Deserção são oito dias, do começo ao fim!
+Termo de deserção é instrução provisória,
+e já sujeita o desertor à prisão, essa é a história!
+
+[Verso 2]
+Praça sem estabilidade? É excluída na hora!
+Praça estável? Agregada, e o processo não demora.
+Se na inspeção de saúde for incapaz de vez,
+fica isenta do processo e da reinclusão, entendeu, freguês?
+
+[Ponte]
+E o interrogatório, segundo o Supremo,
+é o último ato da instrução, nem mais nem menos!
+
+[Refrão]`,
+ chk:['Delegação do IPM: posto superior ao do indiciado; senão, mesmo posto e mais antigo (art. 7º)','Qualquer pessoa pode; militares devem prender (art. 243)','Menagem: pena máxima até 4 anos (art. 263)','Deserção: mais de 8 dias (CPM, art. 187)','Termo de deserção: instrução provisória e sujeita à prisão (art. 452)','Praça sem estabilidade: excluída; estável: agregada (art. 456, § 4º)','Incapaz: isenta do processo e da reinclusão (art. 457)','Interrogatório é o último ato (STF, HC 127.900)']},
+{id:'m07', t:'CPM: crimes contra o superior, penas e benefícios', mat:'Penal Militar', est:'rock nacional anos 90, guitarra, voz masculina rouca mas clara',
+ letra:`[Verso 1]
+Desacatou o superior? Reclusão até quatro anos!
+E agrava se for oficial-general ou comandante da unidade, manos!
+Desrespeito a superior só tem um detalhe a mais:
+diante de outro militar, senão não é crime, rapaz!
+
+[Refrão]
+Morte, reclusão, detenção,
+prisão e impedimento: as penas principais na mão!
+Impedimento é só na insubmissão,
+e abandono de posto é três meses a um ano de detenção!
+
+[Verso 2]
+Livramento condicional no militar é diferente:
+metade pro primário, dois terços pro reincidente!
+Sursis na reclusão, de três a cinco anos,
+na detenção, de dois a quatro, não confunda os planos!
+
+[Ponte]
+E a lei mais benéfica, compara cada uma inteira,
+não mistura pedacinho, isso é brincadeira!
+
+[Refrão]`,
+ chk:['Desacato a superior: reclusão até 4 anos; agrava se oficial-general ou comandante da unidade (art. 298)','Desrespeito a superior: diante de outro militar (art. 160)','Penas principais: morte, reclusão, detenção, prisão, impedimento (art. 55)','Impedimento só na insubmissão','Abandono de posto: detenção 3 meses a 1 ano (art. 195)','Livramento: metade (primário), 2/3 (reincidente) (art. 89)','Sursis: 3 a 5 anos (reclusão) e 2 a 4 anos (detenção)','Lei mais benéfica: compara cada lei inteira (art. 2º, § 2º)']},
+{id:'m08', t:'LIMPE, PATI, COFIFOMOB e FOCO', mat:'Administrativo', est:'axé music animado, percussão baiana, voz feminina potente, refrão para cantar junto',
+ letra:`[Refrão]
+LIMPE! Legalidade, Impessoalidade,
+Moralidade, Publicidade e Eficiência, é verdade!
+PATI! Presunção, Autoexecutoriedade,
+Tipicidade e Imperatividade!
+
+[Verso 1]
+E os elementos do ato, COFIFOMOB, meu bem:
+Competência, Finalidade, Forma, Motivo e Objeto também!
+CO, FI, FO são vinculados, não muda, não,
+MO e OB são o mérito na discricionariedade, então!
+
+[Verso 2]
+E o que dá pra convalidar? FOCO, presta atenção:
+FOrma não essencial, COmpetência não exclusiva, sim ou não!
+Anulação é ilegal, volta no tempo, ex tunc,
+revogação é conveniência, ex nunc, não confunde!
+E pra anular ato favorável, cinco anos de prazo,
+salvo má-fé, guarda esse caso!
+
+[Refrão]`,
+ chk:['LIMPE: Legalidade, Impessoalidade, Moralidade, Publicidade, Eficiência','PATI: Presunção, Autoexecutoriedade, Tipicidade, Imperatividade','COFIFOMOB: Competência, Finalidade, Forma, Motivo, Objeto','CO-FI-FO vinculados; MO-OB = mérito','FOCO: forma não essencial e competência não exclusiva se convalidam','Anulação ex tunc; revogação ex nunc; 5 anos salvo má-fé (Lei 9.784, art. 54)']},
+{id:'m09', t:'Responsabilidade civil do Estado', mat:'Administrativo', est:'reggae suave, guitarra off-beat, voz masculina calma e bem articulada',
+ letra:`[Verso 1]
+O Estado agiu e causou o dano?
+Responsabilidade objetiva, não tem engano!
+Conduta, dano e nexo, é o que precisa provar,
+risco administrativo, excludente pode afastar!
+
+[Refrão]
+Culpa exclusiva da vítima: exclui!
+Culpa concorrente: só diminui!
+Caso fortuito, força maior, fato de terceiro,
+e o regresso contra o agente é com dolo ou culpa primeiro!
+
+[Verso 2]
+Na omissão, a regra é subjetiva,
+falta do serviço, essa é a tentativa.
+A vítima processa o Estado, não o servidor,
+é a dupla garantia, tema novecentos e quarenta, por favor!
+Risco integral é exceção, guarda o refrão:
+dano nuclear, ambiental e atentado em avião!
+
+[Refrão]`,
+ chk:['Ação: objetiva, risco administrativo (conduta + dano + nexo)','Culpa exclusiva exclui; concorrente reduz','Excludentes: caso fortuito, força maior, fato de terceiro','Regresso: dolo ou culpa (CF, art. 37, § 6º)','Omissão: em regra subjetiva','Tema 940: processa o Estado','Risco integral: nuclear, ambiental, atentados contra aeronaves']},
+{id:'m10', t:'SOCIDIVAPLU, objetivos e competências', mat:'Constitucional', est:'samba enredo, bateria de escola de samba, voz masculina de puxador',
+ letra:`[Refrão]
+SO-CI-DI-VA-PLU, são os fundamentos da nação:
+Soberania, Cidadania, Dignidade humana,
+Valores do trabalho e livre iniciativa, Pluralismo político, então!
+
+[Verso 1]
+E os objetivos têm verbo, CON-GA-ERRA-PRO:
+Construir sociedade livre, justa e solidária,
+Garantir o desenvolvimento nacional,
+Erradicar a pobreza e reduzir a desigualdade,
+Promover o bem de todos, sem preconceito, na verdade!
+
+[Verso 2]
+Privativa da União? CAPACETE DE PM!
+Civil, Agrário, Penal, Aeronáutico,
+Comercial, Eleitoral, Trabalho, Espacial,
+Desapropriação, Processual e Marítimo, pessoal!
+E concorrente é PUFETO, cada um no seu papel:
+Penitenciário, Urbanístico, Financeiro,
+Econômico, Tributário e Orçamento, no pincel!
+
+[Refrão]`,
+ chk:['Fundamentos (art. 1º): soberania, cidadania, dignidade, valores sociais do trabalho e da livre iniciativa, pluralismo político','Objetivos (art. 3º): construir, garantir, erradicar/reduzir, promover','CAPACETE DE PM (art. 22): Civil, Agrário, Penal, Aeronáutico, Comercial, Eleitoral, Trabalho, Espacial, Desapropriação, Processual, Marítimo','PUFETO (art. 24): Penitenciário, Urbanístico, Financeiro, Econômico, Tributário, Orçamento']},
+{id:'m11', t:'Alagoas: linha do tempo', mat:'Conhecimentos de Alagoas', est:'coco de roda alagoano, zabumba e pandeiro, voz feminina regional clara',
+ letra:`[Verso 1]
+Mil quinhentos e cinquenta e seis, o bispo Sardinha morreu,
+e contra os caetés a guerra justa aconteceu!
+No século dezessete, Palmares na Serra da Barriga,
+que era de Pernambuco, não da Bahia, amiga!
+
+[Refrão]
+Mil oitocentos e dezessete, dezesseis de setembro,
+Dom João emancipa Alagoas, eu me lembro!
+Mil oitocentos e vinte e um, província virou,
+e em mil oitocentos e oitenta e nove, estado se tornou!
+
+[Verso 2]
+Ganga Zumba fez o acordo de Cucaú,
+Zumbi não aceitou e lutou até o final!
+Vinte de novembro de mil seiscentos e noventa e cinco,
+Zumbi tombou, e a gente lembra com afinco!
+E em mil oitocentos e trinta e nove, a capital mudou:
+saiu de Alagoas, e Maceió assumiu, e ficou!
+
+[Refrão]`,
+ chk:['1556: morte do bispo Sardinha → guerra justa contra os caetés','Palmares: Serra da Barriga, então Capitania de Pernambuco','Acordo de Cucaú: Ganga Zumba (1678)','Zumbi morto em 20/11/1695','16/09/1817: emancipação por D. João VI','1821: província','1839: capital para Maceió','1889: estado']},
+{id:'m12', t:'Juros, descontos e taxas', mat:'Matemática Financeira', est:'pop eletrônico, voz feminina limpa, ritmo médio, cada fórmula bem pronunciada',
+ letra:`[Verso 1]
+Juro simples é uma reta, guarda essa canção:
+J é igual a C vezes i vezes t, na mesma unidade, irmão!
+Montante é C vezes um mais i vezes t,
+e no composto é potência, olha aqui você!
+
+[Refrão]
+M é igual a C vezes um mais i, elevado a n!
+Menos de um período? O simples rende mais, também!
+Igual a um, empata, maior que um, o composto ganha,
+juro sobre juro, essa é a manha!
+
+[Verso 2]
+Desconto por fora é o comercial, e é maior,
+desconto por dentro é o racional, é menor!
+Taxa nominal é etiqueta, a efetiva é a real,
+um por cento ao mês, doze vezes, dá doze vírgula sessenta e oito, no final!
+
+[Ponte]
+E o ganho real, não subtrai, não:
+um mais aparente, dividido por um mais inflação!
+
+[Refrão]`,
+ chk:['J = C·i·t; M = C(1 + i·t)','Composto: M = C(1 + i)^n','n < 1: simples maior; n = 1: empate; n > 1: composto maior','Comercial (por fora) > racional (por dentro)','1% a.m. capitalizado 12 meses ≈ 12,68% a.a.','Real: (1 + aparente) ÷ (1 + inflação)']},
+{id:'m13', t:'Informática: portas, backup e pragas', mat:'Informática', est:'eletro-funk, sintetizador, voz masculina robótica leve mas inteligível',
+ letra:`[Refrão]
+HTTP oitenta, HTTPS quatrocentos e quarenta e três,
+SMTP vinte e cinco, sua mensagem tá partindo, de vez!
+POP três, cento e dez, IMAP, cento e quarenta e três,
+DNS cinquenta e três, e SSH vinte e dois, freguês!
+
+[Verso 1]
+Backup completo copia tudo e marca,
+incremental, desde o último qualquer, e também marca!
+Diferencial, desde o último completo, não marca, não,
+restaura com o completo e o último diferencial na mão!
+
+[Verso 2]
+Vírus precisa de hospedeiro pra rodar,
+worm se espalha sozinho pela rede a viajar!
+Ransomware pede resgate, spyware vem espiar,
+adware mostra anúncio, e o rootkit vem se esconder, sem avisar!
+
+[Refrão]`,
+ chk:['HTTP 80; HTTPS 443; SMTP 25; POP3 110; IMAP 143; DNS 53; SSH 22','Incremental: desde o último backup qualquer, marca','Diferencial: desde o último completo, não marca','Vírus: hospedeiro; worm: sozinho; ransomware: resgate; spyware: espiona; adware: anúncios; rootkit: esconde']},
+{id:'m14', t:'3TH, RAÇÃO e legislação especial', mat:'Legislação Especial', est:'trap brasileiro, batida pesada, voz masculina clara sem autotune excessivo',
+ letra:`[Verso 1]
+RAÇÃO é imprescritível e inafiançável, grava aí:
+RAcismo e AÇÃO de grupo armado contra o Estado, é assim!
+Três T e H: Tortura, Tráfico, Terrorismo e Hediondo,
+inafiançável, sem graça e sem anistia, mas prescreve, no fundo!
+
+[Refrão]
+Tortura não tem culposa, é dolosa, meu irmão,
+perde o cargo automático, e interdição no dobro da condenação!
+Vítima brasileira lá fora? Aplica a lei daqui,
+e o abuso de autoridade precisa de dolo específico, ouvi?
+
+[Verso 2]
+Posse é dentro de casa ou do trabalho, se for o titular,
+porte é fora, reclusão de dois a quatro pra pagar!
+Maconha pra uso, o Supremo decidiu:
+quarenta gramas ou seis plantas fêmeas, presume que usuário se viu!
+E na Maria da Penha, nove zero nove nove não tem lugar,
+lesão corporal doméstica é incondicionada, pode anotar!
+
+[Refrão]`,
+ chk:['RAÇÃO: racismo + ação de grupos armados = imprescritíveis e inafiançáveis','3TH: inafiançáveis, sem graça nem anistia, mas prescrevem','Tortura: só dolosa; perda automática do cargo + interdição pelo dobro da pena; extraterritorialidade com vítima brasileira','Abuso de autoridade: dolo específico','Posse (dentro, titular) × porte (fora, reclusão 2 a 4)','Maconha: 40 g ou 6 plantas fêmeas (STF 2024)','Maria da Penha: sem Lei 9.099; lesão doméstica incondicionada (Súm. 542)']},
+{id:'m15', t:'Sistema Interamericano', mat:'Direitos Humanos', est:'bossa nova, violão dedilhado, voz masculina suave e bem pronunciada',
+ letra:`[Verso 1]
+Na Comissão, qualquer pessoa pode peticionar,
+grupo de pessoas ou ONG reconhecida, pode denunciar!
+Mas tem que esgotar os recursos internos antes,
+e seis meses de prazo, não deixa pra depois, viajante!
+
+[Refrão]
+Na Corte, não, o indivíduo não vai direto:
+só Estados-Partes e a Comissão, esse é o correto!
+A sentença é definitiva e inapelável, é assim,
+só cabe interpretação em noventa dias, enfim!
+
+[Verso 2]
+A Comissão mora em Washington, pode guardar,
+e a Corte em San José, na Costa Rica, é o lugar!
+Artigo quarenta e quatro, pra peticionar,
+sessenta e um pra Corte, sessenta e sete pra sentença encerrar!
+
+[Refrão]`,
+ chk:['Art. 44: qualquer pessoa, grupo ou ONG peticiona à Comissão','Art. 46: esgotar recursos internos; 6 meses','Art. 61: só Estados-Partes e a Comissão levam casos à Corte','Art. 67: sentença definitiva e inapelável; interpretação em 90 dias','Comissão: Washington; Corte: San José']}
+];
+const LS_MUS='ct_musicas_v1';
+function musLoad(){ try{ return JSON.parse(localStorage.getItem(LS_MUS)||'{}'); }catch(e){ return {}; } }
+function musSave(s){ try{ localStorage.setItem(LS_MUS, JSON.stringify(s)); }catch(e){} }
+function renderMusicas(){
+  currentView='musicas'; tabsNav.style.display='flex'; setActiveTab('musicas');
+  const st=musLoad();
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const stat=m=>{ const s=st[m.id]||{}; const ok=(s.chk||[]).filter(Boolean).length; return s.conf?'✅ conferida':(s.gerada?`🎧 gerada · ${ok}/${m.chk.length} conferidos`:'⬜ a gerar'); };
+  const nConf=MUSICAS.filter(m=>(st[m.id]||{}).conf).length;
+  app.innerHTML=`
+  <div class="card" style="max-width:900px;margin:0 auto 14px;border-color:var(--gold)"><div class="card-pad">
+    <div style="font-size:22px;font-weight:900;color:var(--gold-bright)">🎵 Músicas para decorar</div>
+    <div style="color:var(--bone-dim);font-size:13px;margin-top:4px">${MUSICAS.length} letras · ${nConf} conferidas. Cada letra foi checada contra a lei. O risco está na IA cantar errado, por isso cada música tem checklist.</div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--gold)"><b>Como gerar sem erro (leia 1 vez)</b></summary>
+      <ol style="line-height:1.7;font-size:14px;margin-top:6px">
+        <li>No <b>Suno</b> (suno.com), use o modo <b>Custom</b> (personalizado).</li>
+        <li>Toque em <b>📋 Copiar letra</b> e cole em <i>Lyrics</i>. Toque em <b>📋 Copiar estilo</b> e cole em <i>Style</i>.</li>
+        <li>Gere. O Suno faz 2 versões: escolha a de voz mais clara.</li>
+        <li>Ouça acompanhando o <b>checklist</b>. Só marque ✅ se TODOS os números e nomes foram cantados certos.</li>
+        <li>Cantou errado? Gere de novo ou use <i>Replace section</i> só no trecho errado. Não decore versão com erro.</li>
+      </ol>
+      <div style="font-size:12px;color:var(--bone-dim)">As letras já vêm com números por extenso e siglas soletradas, o que reduz a troca de palavras pela IA.</div>
+    </details>
+  </div></div>
+  ${MUSICAS.map(m=>{ const s=st[m.id]||{}; return `<details class="card mus" style="max-width:900px;margin:0 auto 10px" data-mid="${m.id}" ${s.open?'open':''}>
+    <summary style="cursor:pointer;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;list-style:none">
+      <span><b>${esc(m.t)}</b> <span style="color:var(--bone-dim);font-size:12px">· ${esc(m.mat)}</span></span><span style="font-size:12px;white-space:nowrap">${stat(m)}</span></summary>
+    <div style="padding:0 16px 14px">
+      <div style="font-size:12px;color:var(--bone-dim)">Estilo: <i>${esc(m.est)}</i></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">
+        <button class="btn primary mus-cp" data-k="letra">📋 Copiar letra</button>
+        <button class="btn mus-cp" data-k="est">📋 Copiar estilo</button>
+        <button class="btn mus-gen">${s.gerada?'🎧 Gerada':'Marcar como gerada'}</button>
+      </div>
+      <pre style="white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.6;background:rgba(255,255,255,.03);border-left:3px solid var(--gold);padding:10px 12px;border-radius:6px">${esc(m.letra)}</pre>
+      <div style="margin-top:8px;font-weight:800;color:var(--gold-bright)">✔️ Confira no áudio (só ✅ se estiver exato):</div>
+      ${m.chk.map((c,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:5px 0;cursor:pointer"><input type="checkbox" class="mus-ck" data-i="${i}" ${(s.chk||[])[i]?'checked':''}> <span>${esc(c)}</span></label>`).join('')}
+      <button class="btn mus-ok" style="margin-top:6px" ${(s.chk||[]).filter(Boolean).length===m.chk.length?'':'disabled'}>${s.conf?'✅ Conferida (desmarcar)':'✅ Marcar como conferida'}</button>
+    </div></details>`; }).join('')}`;
+  const upd=(id,fn)=>{ const s=musLoad(); s[id]=s[id]||{}; fn(s[id]); musSave(s); };
+  app.querySelectorAll('details.mus').forEach(d=>{ const id=d.dataset.mid, m=MUSICAS.find(x=>x.id===id);
+    d.addEventListener('toggle',()=>upd(id,s=>s.open=d.open));
+    d.querySelectorAll('.mus-cp').forEach(b=>b.onclick=async()=>{ const txt=m[b.dataset.k]; try{ await navigator.clipboard.writeText(txt); const o=b.textContent; b.textContent='✅ Copiado'; setTimeout(()=>b.textContent=o,1500); }catch(e){ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='width:100%;height:120px'; b.parentNode.after(ta); ta.select(); } });
+    d.querySelector('.mus-gen').onclick=()=>{ upd(id,s=>s.gerada=!s.gerada); renderMusicas(); };
+    d.querySelectorAll('.mus-ck').forEach(c=>c.onchange=()=>{ upd(id,s=>{ s.chk=s.chk||[]; s.chk[+c.dataset.i]=c.checked; s.gerada=true; if(!c.checked) s.conf=false; }); renderMusicas(); });
+    d.querySelector('.mus-ok').onclick=()=>{ upd(id,s=>s.conf=!s.conf); renderMusicas(); };
+  });
+}
 
 // ============ VIEW: FORA DA POLÍCIA (Extremoz e Campina Grande Engenheiro) ============
 const OUT = {
